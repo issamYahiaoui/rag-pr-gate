@@ -8,6 +8,7 @@ import os
 import platform
 import subprocess
 import sys
+from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -117,7 +118,7 @@ async def _bench(args: argparse.Namespace) -> int:
         )
         total = percentile_stats(samples)
         overhead = percentile_stats([max(s - delay_s, 0.0) for s in samples])
-        results[name] = {"total": total.__dict__ | {}, "overhead": overhead.__dict__ | {}}
+        results[name] = {"total": asdict(total), "overhead": asdict(overhead)}
     data = {
         "schema_version": "1",
         "commit": git_commit(),

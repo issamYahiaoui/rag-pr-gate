@@ -66,3 +66,17 @@ def test_compare_fails_when_a_metric_drops(tmp_path: Path) -> None:
     assert "Retrieval gate passed" in comment.read_text()
     assert main(["compare", "--base", str(base), "--head", str(bad)]) == 1
     assert main(["compare", "--base", str(tmp_path / "missing.json"), "--head", str(bad)]) == 0
+
+
+def test_bench_reports_percentiles_for_both_retrievers(tmp_path: Path) -> None:
+    out = tmp_path / "bench.json"
+    assert (
+        main(["bench", "--out", str(out), "--runs", "30", "--warmup", "2", "--fake-delay-ms", "1"])
+        == 0
+    )
+    data = json.loads(out.read_text())
+    assert set(data["retrievers"]) == {"handrolled", "llamaindex"}
+    total = data["retrievers"]["handrolled"]["total"]
+    assert data["runs"] == 30
+    assert total["p50_ms"] <= total["p95_ms"]
+    assert total["p50_ms"] >= 1.0
