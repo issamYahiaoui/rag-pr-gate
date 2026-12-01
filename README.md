@@ -1,9 +1,167 @@
+<p align="center">
+  <img src="assets/banner-light.svg#gh-light-mode-only" alt="Gatekeeper: no retrieval change merges without its effect on recall and citation correctness showing up on the pull request" width="100%">
+  <img src="assets/banner-dark.svg#gh-dark-mode-only" alt="Gatekeeper: no retrieval change merges without its effect on recall and citation correctness showing up on the pull request" width="100%">
+</p>
+
 # 🚧 Gatekeeper
 
 A RAG service where no retrieval change merges without its effect on recall and citation correctness showing up on the pull request.
 
+[![CI](https://github.com/issamYahiaoui/rag-pr-gate/actions/workflows/ci.yml/badge.svg)](https://github.com/issamYahiaoui/rag-pr-gate/actions/workflows/ci.yml)
+![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+<p align="center">
+  <img src="assets/demo.gif" alt="Asking the httpx docs how to enable HTTP/2; the answer streams in with a [1] citation, and clicking it opens the source passage with its character offsets" width="900">
+</p>
+
+Walkthrough video (83 s, captioned): [`docs/walkthrough.mp4`](docs/walkthrough.mp4). Still image: [`assets/demo.png`](assets/demo.png).
+Live demo: deployed to Cloudflare by CI on each release once the Cloudflare secrets are set; the URL goes in the repository's website field.
+
+## Quickstart
+
+```sh
+git clone https://github.com/issamYahiaoui/rag-pr-gate && cd rag-pr-gate
+docker compose up --build        # Qdrant, API on :8000, chat UI on http://localhost:3000
+make eval                        # the 50-case eval, offline, no API keys
+```
+
+Everything runs on deterministic fakes by default. To use real models, copy `.env.example` to
+`.env`, set `GATE_PROVIDER=openai`, `GATE_LLM_BASE_URL` and `GATE_LLM_API_KEY` (any
+OpenAI-compatible endpoint), and set `GATE_EMBEDDING_DIMENSIONS` to match the embedding model.
+
+## The headline number
+
+On the 50-case eval over the httpx docs, the hand-rolled hybrid retriever finds the evidence
+passage in the top 5 for **96%** of questions (MRR 0.792), and **64%** of answers cite only
+passages that hold the evidence. Those numbers are with the offline fakes (a hashing embedder and
+an extractive answerer), so they measure the retrieval logic, not a model.
+
+Reproduce: `make eval` (writes `reports/head.json`). With real models: set `GATE_PROVIDER=openai`
+and the keys above, then `make eval`. The real-model number is not published yet because no run
+with keys has been made from CI; see the backlog.
+
+## By the numbers
+
+<!-- STATS:START -->
+| Metric | Value | How it was measured |
+|---|---|---|
+| Source lines | 1,614 Python, 354 TypeScript | `scc` over backend/src, web/app, web/components, web/lib, deploy/api/src |
+| Test lines | 496 Python, 68 TypeScript | `scc` over backend/tests, web/tests |
+| Tests | 64 Python, 6 web | `pytest --collect-only`, `it(` in web/tests |
+| Line coverage (Python) | 95.6% | `pytest --cov` in `make stats` |
+| Test suite wall time | 29.1 s Python, 1.5 s web | `make stats`, same machine as the benchmark |
+| Direct runtime dependencies | 14 Python, 11 web | `backend/pyproject.toml`, `web/package.json` |
+| API Docker image | 1.21 GB | `docker image inspect` after building `backend/Dockerfile` |
+| Recall@5 | 0.960 | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `4e852d1` |
+| MRR | 0.792 | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `4e852d1` |
+| Citation correctness | 0.640 | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `4e852d1` |
+| Eval duration | 0.4 s | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `4e852d1` |
+| Retrieval latency, hand-rolled | p50 6.06 ms, p95 6.34 ms | `make bench`: 200 runs after 20 warm-up, fake embedder with a fixed 5 ms delay, 170 chunks, k=5; x86_64 Linux, 4 CPUs, Python 3.12.13, commit `4e852d1`, 2026-12-01 |
+| Retrieval overhead, hand-rolled | p50 1.06 ms, p95 1.34 ms | latency minus the fixed embedding delay |
+| Retrieval latency, LlamaIndex | p50 8.46 ms, p95 10.28 ms | `make bench`: 200 runs after 20 warm-up, fake embedder with a fixed 5 ms delay, 170 chunks, k=5; x86_64 Linux, 4 CPUs, Python 3.12.13, commit `4e852d1`, 2026-12-01 |
+| Retrieval overhead, LlamaIndex | p50 3.46 ms, p95 5.28 ms | latency minus the fixed embedding delay |
+
+Raw results: [`bench/results/`](bench/results/), [`stats/stats.json`](stats/stats.json). Regenerate with `make bench stats`.
+<!-- STATS:END -->
+
+## How it works
+
+```mermaid
+flowchart LR
+  subgraph Ingest
+    D[Markdown / PDF<br/>dir or public URL] --> C[Chunker<br/>markdown or fixed]
+    C --> E[Embedder port]
+  end
+  E --> Q[(Qdrant)]
+  C --> B[BM25 index]
+  subgraph "Retriever port"
+    H[Hand-rolled:<br/>dense + BM25 → RRF<br/>optional rerank]
+    L[LlamaIndex:<br/>VectorStoreIndex + BM25Retriever<br/>QueryFusionRetriever]
+  end
+  Q --> H
+  B --> H
+  U[Next.js chat<br/>useChat] -- "AI SDK UI stream" --> A[Pydantic AI agent<br/>tool: search_docs]
+  A --> H
+  A -- "answer with [n]" --> U
+  U -- "click [n]" --> P[GET /api/passages/id]
+  G[gate eval / compare] --> A
+  G -- "recall@k, MRR,<br/>citation correctness,<br/>faithfulness (judge port)" --> PR[PR comment<br/>fail on drop]
+```
+
+1. **Ingest.** Markdown and PDF files (or a public URL; private and link-local addresses are
+   refused) are split by a pluggable chunking strategy. Each chunk keeps its exact character
+   offsets in the source document.
+2. **Retrieve.** Two implementations of one `Retriever` port pass the same contract tests: a
+   hand-rolled hybrid (Qdrant dense search plus in-process BM25, reciprocal rank fusion, optional
+   reranker) and a LlamaIndex one (`VectorStoreIndex` plus `BM25Retriever` under
+   `QueryFusionRetriever`). Both get embeddings from the same `Embedder` port.
+3. **Answer.** A Pydantic AI agent calls `search_docs`, then answers citing passages as `[n]`.
+   The API streams it in the AI SDK UI message stream; the UI turns each `[n]` into a button that
+   opens the passage.
+4. **Gate.** `gate eval` runs the 50 cases through the same agent. A retrieved chunk is relevant
+   when it covers the case's quoted evidence span, so the eval set survives chunking changes.
+   On a pull request touching retrieval, the workflow evaluates main and the PR, posts the diff
+   as a sticky comment, and fails if any metric drops by more than 0.02.
+
+Observability: `docker compose --profile obs up` adds Grafana LGTM on http://localhost:3001 with
+the [Gatekeeper dashboard](ops/grafana/dashboards/gatekeeper.json): retrieval latency, time to
+first token, LLM call duration, tokens, chat errors, and eval scores over time from
+`gen_ai.evaluation.result` events.
+
+## Design decisions and tradeoffs
+
+- **Relevance by character span, not chunk id** ([ADR 2](docs/adr/0002-span-based-relevance.md)).
+  The eval keeps working when the thing under test, chunking, changes.
+- **One agent for the UI and the eval** ([ADR 3](docs/adr/0003-pydantic-ai-agent-and-ui-stream.md)).
+  Citation correctness is measured on the answers users see.
+- **Ports and adapters** ([ADR 1](docs/adr/0001-ports-and-adapters.md)). Retrievers, chunkers,
+  embedders and judges are strategies chosen in one composition root.
+- **Fakes first.** CI needs no keys. The cost: the fake answerer is extractive, so its
+  faithfulness is near 1 by construction and only the LLM judge with a real model makes that
+  metric informative.
+- **BM25 in memory.** Simple and fast at this corpus size (170 chunks); it is rebuilt from Qdrant
+  payloads on restart. It will not scale to millions of chunks.
+- **Local gate script instead of a shared Action** ([ADR 5](docs/adr/0005-gate-and-releases.md)),
+  with the same output shape, until `agent-trajectory-evals` publishes its Action.
+- **Telemetry pinned to GenAI semconv v0.1.0** ([ADR 4](docs/adr/0004-observability.md)).
+
+## Comparison
+
+| Tool | What it does well | Difference |
+|---|---|---|
+| [Ragas](https://github.com/explodinggradients/ragas) | Many RAG metrics, LLM-judged and classic | A metrics library; no PR gate and no main-vs-PR diff |
+| [DeepEval](https://github.com/confident-ai/deepeval) | pytest-style LLM tests in CI | Pass and fail per test; no diff against main, citations not checked against a passage |
+| [promptfoo](https://github.com/promptfoo/promptfoo) | Before/after views of prompt changes, a GitHub Action | Centred on prompts and outputs, not on retrieval ranking and citation targets |
+| [TruLens](https://github.com/truera/trulens) | Feedback functions and tracing for RAG | An observability and eval toolkit; no merge gate |
+
+Gatekeeper is a reference application, not a library: use it to see the whole loop working, then
+lift the gate (`domain/gate.py`, `domain/evaluation.py`, `.github/workflows/gate.yml`) into your
+own service.
+
+## When not to use this
+
+- You need a RAG product: there is no multi-tenancy, no document permissions and no agentic
+  multi-hop retrieval, by design.
+- Your corpus is large: BM25 is in-process and the LlamaIndex retriever keeps its index in memory.
+- You need non-English retrieval: the tokenizer, stopwords and plural folding are English-only.
+- You want a model-quality number without keys: the offline numbers measure retrieval logic;
+  answer quality needs a real model.
+
 > [!NOTE]
-> Under construction. See `SPEC.md` for what is being built and `ROADMAP.md` for progress.
+> The eval set (`evals/cases.jsonl`) was written against the vendored httpx docs at commit
+> `e347fb5`. Each case quotes its evidence verbatim; a corpus update that removes a quote fails the
+> eval loudly rather than scoring it zero.
+
+## Roadmap
+
+v1 milestones are in [`ROADMAP.md`](ROADMAP.md); what comes next is in [`BACKLOG.md`](BACKLOG.md).
+Changes are listed in [`CHANGELOG.md`](CHANGELOG.md).
+
+## License
+
+MIT, see [`LICENSE`](LICENSE). The corpus in `corpus/httpx/` is the httpx documentation,
+BSD 3-Clause, Copyright © 2019 Encode OSS Ltd; see [`corpus/README.md`](corpus/README.md).
 
 <!-- SERIES:START -->
 ## Part of a series
