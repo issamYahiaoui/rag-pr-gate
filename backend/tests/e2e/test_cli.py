@@ -1,0 +1,68 @@
+"""The gate end to end: eval at two configurations, compare, and the exit code."""
+
+import json
+from pathlib import Path
+
+from rag_pr_gate.cli.main import main
+
+ROOT = Path(__file__).resolve().parents[3]
+
+
+def _cases(tmp: Path, n: int) -> Path:
+    lines = (ROOT / "evals" / "cases.jsonl").read_text().splitlines()[:n]
+    path = tmp / "cases.jsonl"
+    path.write_text("\n".join(lines) + "\n")
+    return path
+
+
+def test_eval_writes_a_report(tmp_path: Path) -> None:
+    out = tmp_path / "head.json"
+    assert main(["eval", "--cases", str(_cases(tmp_path, 4)), "--out", str(out)]) == 0
+    report = json.loads(out.read_text())
+    assert report["schema_version"] == "1"
+    assert set(report["metrics"]) == {"recall_at_k", "mrr", "citation_correctness", "faithfulness"}
+    assert len(report["cases"]) == 4
+
+
+def test_eval_is_deterministic(tmp_path: Path) -> None:
+    cases = _cases(tmp_path, 4)
+    a, b = tmp_path / "a.json", tmp_path / "b.json"
+    main(["eval", "--cases", str(cases), "--out", str(a)])
+    main(["eval", "--cases", str(cases), "--out", str(b)])
+    assert json.loads(a.read_text())["cases"] == json.loads(b.read_text())["cases"]
+
+
+def test_compare_fails_when_a_metric_drops(tmp_path: Path) -> None:
+    def report(path: Path, recall: float) -> Path:
+        metrics = {
+            "recall_at_k": recall,
+            "mrr": 0.5,
+            "citation_correctness": 0.5,
+            "faithfulness": 0.5,
+        }
+        path.write_text(
+            json.dumps(
+                {
+                    "schema_version": "1",
+                    "retriever": "r",
+                    "k": 5,
+                    "metrics": metrics,
+                    "duration_s": 1.0,
+                    "cases": [],
+                }
+            )
+        )
+        return path
+
+    base, good, bad = (
+        report(tmp_path / "b.json", 0.8),
+        report(tmp_path / "g.json", 0.8),
+        report(tmp_path / "x.json", 0.5),
+    )
+    comment = tmp_path / "c.md"
+    assert (
+        main(["compare", "--base", str(base), "--head", str(good), "--markdown", str(comment)]) == 0
+    )
+    assert "Retrieval gate passed" in comment.read_text()
+    assert main(["compare", "--base", str(base), "--head", str(bad)]) == 1
+    assert main(["compare", "--base", str(tmp_path / "missing.json"), "--head", str(bad)]) == 0
