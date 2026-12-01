@@ -7,6 +7,7 @@ sentence that shares the most terms with the question, cited as [n]. No network,
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import AsyncIterator
 
 from pydantic_ai.messages import ModelMessage, ModelResponse, TextPart, ToolCallPart
@@ -16,6 +17,13 @@ from rag_pr_gate.adapters.rag_agent import SEARCH_TOOL, Passage, last_user_promp
 from rag_pr_gate.domain.text import split_sentences, tokenize
 
 NO_ANSWER = "The documentation passages I found do not cover this."
+_EMPHASIS = re.compile(r"\*\*|__")
+_BULLET = re.compile(r"^\s*(?:[*+-]|\d+\.)\s+")
+
+
+def _plain(sentence: str) -> str:
+    """Drops list markers and bold markers so the quoted sentence reads as prose."""
+    return " ".join(_EMPHASIS.sub("", _BULLET.sub("", sentence)).split())
 
 
 def compose_answer(question: str, passages: list[Passage], considered: int = 3) -> str:
@@ -27,7 +35,7 @@ def compose_answer(question: str, passages: list[Passage], considered: int = 3) 
                 continue
             score = len(terms & set(tokenize(sentence)))
             if score and (best is None or score > best[0]):
-                best = (score, passage.n, " ".join(sentence.split()))
+                best = (score, passage.n, _plain(sentence))
     if best is None:
         return NO_ANSWER
     return f"{best[2]} [{best[1]}]"

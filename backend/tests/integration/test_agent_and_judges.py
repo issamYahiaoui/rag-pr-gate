@@ -36,6 +36,13 @@ async def test_agent_answers_with_a_citation_to_the_retrieved_passage() -> None:
     assert [c.chunk_id for c in answer.cited_chunks] == ["d.md#1"]
 
 
+def test_compose_answer_quotes_plain_prose() -> None:
+    passage = Passage(
+        n=2, chunk_id="x", doc_id="x", heading="", text="* The **connect** timeout applies."
+    )
+    assert compose_answer("connect timeout", [passage]) == "The connect timeout applies. [2]"
+
+
 def test_compose_answer_without_overlap_declines() -> None:
     passage = Passage(n=1, chunk_id="x", doc_id="x", heading="", text="Unrelated words.")
     assert compose_answer("timeouts?", [passage]) == NO_ANSWER
