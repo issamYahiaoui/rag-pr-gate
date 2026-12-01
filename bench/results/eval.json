@@ -8,7 +8,7 @@
     "citation_correctness": 0.64,
     "faithfulness": 1.0
   },
-  "duration_s": 0.421,
+  "duration_s": 0.484,
   "cases": [
     {
       "case_id": "q01",
@@ -861,7 +861,7 @@
       ]
     }
   ],
-  "commit": "4e852d1c18b0bd6b967378045e5170c5f17985f7",
+  "commit": "6086fb65b3544f2cb9e5ede7fdf90f1979c64a57",
   "provider": "fake",
   "chunker": "markdown",
   "chunk_size": 1000,

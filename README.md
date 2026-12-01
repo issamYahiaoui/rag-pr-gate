@@ -50,17 +50,17 @@ with keys has been made from CI; see the backlog.
 | Test lines | 496 Python, 68 TypeScript | `scc` over backend/tests, web/tests |
 | Tests | 64 Python, 6 web | `pytest --collect-only`, `it(` in web/tests |
 | Line coverage (Python) | 95.6% | `pytest --cov` in `make stats` |
-| Test suite wall time | 29.1 s Python, 1.5 s web | `make stats`, same machine as the benchmark |
+| Test suite wall time | 26.7 s Python, 1.1 s web | `make stats`, same machine as the benchmark |
 | Direct runtime dependencies | 14 Python, 11 web | `backend/pyproject.toml`, `web/package.json` |
 | API Docker image | 1.21 GB | `docker image inspect` after building `backend/Dockerfile` |
-| Recall@5 | 0.960 | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `4e852d1` |
-| MRR | 0.792 | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `4e852d1` |
-| Citation correctness | 0.640 | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `4e852d1` |
-| Eval duration | 0.4 s | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `4e852d1` |
-| Retrieval latency, hand-rolled | p50 6.06 ms, p95 6.34 ms | `make bench`: 200 runs after 20 warm-up, fake embedder with a fixed 5 ms delay, 170 chunks, k=5; x86_64 Linux, 4 CPUs, Python 3.12.13, commit `4e852d1`, 2026-12-01 |
-| Retrieval overhead, hand-rolled | p50 1.06 ms, p95 1.34 ms | latency minus the fixed embedding delay |
-| Retrieval latency, LlamaIndex | p50 8.46 ms, p95 10.28 ms | `make bench`: 200 runs after 20 warm-up, fake embedder with a fixed 5 ms delay, 170 chunks, k=5; x86_64 Linux, 4 CPUs, Python 3.12.13, commit `4e852d1`, 2026-12-01 |
-| Retrieval overhead, LlamaIndex | p50 3.46 ms, p95 5.28 ms | latency minus the fixed embedding delay |
+| Recall@5 | 0.960 | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `6086fb6` |
+| MRR | 0.792 | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `6086fb6` |
+| Citation correctness | 0.640 | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `6086fb6` |
+| Eval duration | 0.5 s | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `6086fb6` |
+| Retrieval latency, hand-rolled | p50 6.14 ms, p95 6.82 ms | `make bench`: 200 runs after 20 warm-up, fake embedder with a fixed 5 ms delay, 170 chunks, k=5; x86_64 Linux, 4 CPUs, Python 3.12.13, commit `6086fb6`, 2026-12-01 |
+| Retrieval overhead, hand-rolled | p50 1.14 ms, p95 1.81 ms | latency minus the fixed embedding delay |
+| Retrieval latency, LlamaIndex | p50 8.28 ms, p95 9.73 ms | `make bench`: 200 runs after 20 warm-up, fake embedder with a fixed 5 ms delay, 170 chunks, k=5; x86_64 Linux, 4 CPUs, Python 3.12.13, commit `6086fb6`, 2026-12-01 |
+| Retrieval overhead, LlamaIndex | p50 3.28 ms, p95 4.73 ms | latency minus the fixed embedding delay |
 
 Raw results: [`bench/results/`](bench/results/), [`stats/stats.json`](stats/stats.json). Regenerate with `make bench stats`.
 <!-- STATS:END -->

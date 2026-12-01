@@ -1,6 +1,6 @@
 {
   "schema_version": "1",
-  "commit": "4e852d1c18b0bd6b967378045e5170c5f17985f7",
+  "commit": "6086fb65b3544f2cb9e5ede7fdf90f1979c64a57",
   "date": "2026-12-01",
   "machine": "x86_64 Linux, 4 CPUs, Python 3.12.13",
   "runs": 200,
@@ -12,29 +12,29 @@
     "handrolled": {
       "total": {
         "runs": 200,
-        "p50_ms": 6.06,
-        "p95_ms": 6.341,
-        "mean_ms": 6.202
+        "p50_ms": 6.137,
+        "p95_ms": 6.815,
+        "mean_ms": 6.297
       },
       "overhead": {
         "runs": 200,
-        "p50_ms": 1.06,
-        "p95_ms": 1.341,
-        "mean_ms": 1.202
+        "p50_ms": 1.137,
+        "p95_ms": 1.815,
+        "mean_ms": 1.297
       }
     },
     "llamaindex": {
       "total": {
         "runs": 200,
-        "p50_ms": 8.456,
-        "p95_ms": 10.279,
-        "mean_ms": 8.914
+        "p50_ms": 8.281,
+        "p95_ms": 9.731,
+        "mean_ms": 8.506
       },
       "overhead": {
         "runs": 200,
-        "p50_ms": 3.456,
-        "p95_ms": 5.279,
-        "mean_ms": 3.914
+        "p50_ms": 3.281,
+        "p95_ms": 4.731,
+        "mean_ms": 3.506
       }
     }
   }
