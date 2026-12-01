@@ -1,0 +1,29 @@
+import { Container, getContainer } from "@cloudflare/containers";
+
+interface Env {
+  API: DurableObjectNamespace<GatekeeperApi>;
+  GATE_PROVIDER: string;
+  WEB_ORIGIN: string;
+}
+
+/** The backend image from backend/Dockerfile. One warm instance serves the demo. */
+export class GatekeeperApi extends Container<Env> {
+  defaultPort = 8000;
+  sleepAfter = "15m";
+  pingEndpoint = "container/health";
+
+  constructor(ctx: DurableObjectState<Env>, env: Env) {
+    super(ctx, env);
+    this.envVars = {
+      GATE_PROVIDER: env.GATE_PROVIDER,
+      GATE_QDRANT_URL: ":memory:",
+      GATE_CORS_ORIGINS: JSON.stringify([env.WEB_ORIGIN]),
+    };
+  }
+}
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    return getContainer(env.API, "main").fetch(request);
+  },
+} satisfies ExportedHandler<Env>;
