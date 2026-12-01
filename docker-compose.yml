@@ -1,0 +1,38 @@
+# `docker compose up` brings up Qdrant, the API (fake models, no keys needed) and the web UI.
+# `docker compose --profile obs up` adds the Grafana LGTM stack and turns telemetry on.
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.20.3
+    ports: ["6333:6333"]
+    volumes: [qdrant:/qdrant/storage]
+
+  api:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    env_file: { path: .env, required: false }
+    environment:
+      GATE_QDRANT_URL: http://qdrant:6333
+      GATE_CORS_ORIGINS: '["http://localhost:3000"]'
+      # Only takes effect when the `lgtm` host resolves, i.e. with the obs profile up.
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://lgtm:4318
+    ports: ["8000:8000"]
+    depends_on: [qdrant]
+
+  web:
+    build:
+      context: web
+      args: { NEXT_PUBLIC_API_URL: http://localhost:8000 }
+    ports: ["3000:3000"]
+    depends_on: [api]
+
+  lgtm:
+    profiles: [obs]
+    image: grafana/otel-lgtm:0.41.2
+    ports: ["3001:3000", "4317:4317", "4318:4318"]
+    environment:
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /otel-lgtm/grafana/conf/provisioning/dashboards/gatekeeper/gatekeeper.json
+    volumes:
+      - ./ops/grafana/dashboards/gatekeeper.json:/otel-lgtm/grafana/conf/provisioning/dashboards/gatekeeper/gatekeeper.json:ro
+      - ./ops/grafana/provisioning.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/gatekeeper.yaml:ro
+
+volumes:
+  qdrant:

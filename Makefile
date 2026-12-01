@@ -1,0 +1,43 @@
+.PHONY: dev test lint typecheck eval gate bench stats stats-check demo up obs
+
+UV := uv run --project backend
+
+dev: ## API on :8000 and web on :3000, fake models, in-memory Qdrant
+	cd backend && uv sync && (uv run uvicorn rag_pr_gate.api.app:create_app --factory --reload --port 8000 &) && cd ../web && pnpm install && pnpm dev
+
+test:
+	cd backend && uv run pytest -q
+	cd web && pnpm test
+
+lint:
+	cd backend && uv run ruff check . && uv run ruff format --check .
+	cd web && pnpm lint
+
+typecheck:
+	cd backend && uv run pyright
+	cd web && pnpm typecheck
+
+eval: ## run the eval set and write reports/head.json
+	$(UV) gate eval --out reports/head.json
+
+gate: eval ## compare reports/head.json with reports/base.json
+	$(UV) gate compare --base reports/base.json --head reports/head.json --markdown reports/comment.md
+
+bench: ## retrieval latency, eval duration; raw JSON in bench/results/
+	$(UV) gate bench --out bench/results/retrieval.json
+	$(UV) gate eval --out bench/results/eval.json
+
+stats: ## regenerate stats/stats.json and the README table
+	$(UV) python scripts/stats.py --write
+
+stats-check: ## fail if the README table does not match the committed numbers
+	$(UV) python scripts/stats.py --check
+
+demo: ## regenerate the README demo and the walkthrough video
+	cd demo && pnpm install && pnpm record
+
+up:
+	docker compose up --build
+
+obs:
+	docker compose --profile obs up --build
