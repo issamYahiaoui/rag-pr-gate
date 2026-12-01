@@ -13,5 +13,6 @@
     "@cloudflare/workers-types": "^5.20261129.1",
     "typescript": "^6.0.3",
     "wrangler": "^4.170.0"
-  }
+  },
+  "packageManager": "pnpm@10.28.0"
 }
