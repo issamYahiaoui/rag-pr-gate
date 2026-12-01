@@ -1,0 +1,29 @@
+# 5. The gate is a local script; releases and deploys run only in CI
+
+Status: accepted
+
+## Context
+
+The spec asks for the eval diff on every pull request touching retrieval, using
+`agent-trajectory-evals`' Action when available. That Action is not published yet, and no repo
+may import another's source.
+
+## Decision
+
+`gate compare` produces the same shape the Action is meant to post: a sticky Markdown comment
+(marker `<!-- rag-pr-gate -->`) with each metric on main, on the PR, and the delta, failing on a
+drop beyond `GATE_GATE_THRESHOLD` (0.02). The workflow evaluates the PR head and the base commit
+in a worktree, each with its own corpus and eval set. Swapping to the Action later is a workflow
+change only.
+
+Releases: semantic-release on `main` after CI passes, conventional commits enforced by
+commitlint, versions kept below 1.0.0 (a `v0.0.0` bootstrap tag and breaking changes mapped to
+minor). Deploys: the API image to Cloudflare Containers and the UI to Workers through OpenNext,
+both from the release workflow, skipped with a notice when the Cloudflare secrets are absent,
+followed by `scripts/smoke.sh` against the live URLs. The public demo runs on fakes, so it
+spends no tokens.
+
+## Consequences
+
+Nothing is deployed or published from a developer machine. The API in Containers keeps its index
+in memory (Qdrant local mode) and rebuilds it on cold start in about a second with fakes.
