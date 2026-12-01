@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320">
+  <rect width="1280" height="320" fill="#ffffff"/>
+  <rect x="0" y="312" width="1280" height="8" fill="#E8A33D"/>
+  <g transform="translate(96 88) scale(6)" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 21V5" stroke="#1f2328"/><path d="M20 21V11" stroke="#1f2328"/>
+    <path d="M2 21h20" stroke="#1f2328"/>
+    <path d="M4 8l16 3" stroke="#E8A33D"/>
+    <path d="M9 16.5l2 2 4-4" stroke="#1f2328"/>
+  </g>
+  <text x="300" y="150" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="72" font-weight="700" fill="#1f2328">Gatekeeper</text>
+  <text x="302" y="204" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="26" fill="#57606a">No retrieval change merges without its effect on recall</text>
+  <text x="302" y="240" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="26" fill="#57606a">and citation correctness showing up on the pull request.</text>
+  <text x="302" y="282" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" fill="#E8A33D">rag-pr-gate</text>
+</svg>

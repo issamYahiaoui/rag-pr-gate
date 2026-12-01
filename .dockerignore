@@ -1,0 +1,10 @@
+**/node_modules
+**/.venv
+**/.next
+**/.open-next
+**/__pycache__
+.git
+reports
+assets
+docs
+demo

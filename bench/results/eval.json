@@ -1,0 +1,870 @@
+{
+  "schema_version": "1",
+  "retriever": "handrolled",
+  "k": 5,
+  "metrics": {
+    "recall_at_k": 0.96,
+    "mrr": 0.7923,
+    "citation_correctness": 0.64,
+    "faithfulness": 1.0
+  },
+  "duration_s": 0.484,
+  "cases": [
+    {
+      "case_id": "q01",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correctness": 1.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/quickstart.md#1",
+        "httpx/compatibility.md#20",
+        "httpx/advanced/clients.md#6",
+        "httpx/advanced/clients.md#9",
+        "httpx/compatibility.md#11"
+      ],
+      "cited": [
+        "httpx/quickstart.md#1"
+      ]
+    },
+    {
+      "case_id": "q02",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 0.3333333333333333,
+      "citation_correctness": 0.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/advanced/text-encodings.md#0",
+        "httpx/quickstart.md#15",
+        "httpx/quickstart.md#13",
+        "httpx/quickstart.md#5",
+        "httpx/advanced/clients.md#4"
+      ],
+      "cited": [
+        "httpx/advanced/text-encodings.md#0"
+      ]
+    },
+    {
+      "case_id": "q03",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correctness": 1.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/quickstart.md#13",
+        "httpx/advanced/clients.md#4",
+        "httpx/quickstart.md#15",
+        "httpx/advanced/proxies.md#5",
+        "httpx/advanced/authentication.md#8"
+      ],
+      "cited": [
+        "httpx/quickstart.md#13"
+      ]
+    },
+    {
+      "case_id": "q04",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correctness": 1.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/quickstart.md#14",
+        "httpx/quickstart.md#2",
+        "httpx/quickstart.md#15",
+        "httpx/quickstart.md#12",
+        "httpx/async.md#6"
+      ],
+      "cited": [
+        "httpx/quickstart.md#14"
+      ]
+    },
+    {
+      "case_id": "q05",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 0.25,
+      "citation_correctness": 0.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/async.md#5",
+        "httpx/compatibility.md#10",
+        "httpx/quickstart.md#14",
+        "httpx/quickstart.md#15",
+        "httpx/quickstart.md#20"
+      ],
+      "cited": [
+        "httpx/async.md#5"
+      ]
+    },
+    {
+      "case_id": "q06",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correctness": 1.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/quickstart.md#17",
+        "httpx/compatibility.md#1",
+        "httpx/compatibility.md#4",
+        "httpx/compatibility.md#17",
+        "httpx/advanced/transports.md#11"
+      ],
+      "cited": [
+        "httpx/quickstart.md#17"
+      ]
+    },
+    {
+      "case_id": "q07",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correctness": 0.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/quickstart.md#12",
+        "httpx/quickstart.md#11",
+        "httpx/quickstart.md#20",
+        "httpx/quickstart.md#13",
+        "httpx/http2.md#0"
+      ],
+      "cited": [
+        "httpx/quickstart.md#20"
+      ]
+    },
+    {
+      "case_id": "q08",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 0.3333333333333333,
+      "citation_correctness": 0.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/quickstart.md#11",
+        "httpx/quickstart.md#12",
+        "httpx/quickstart.md#20",
+        "httpx/quickstart.md#21",
+        "httpx/exceptions.md#0"
+      ],
+      "cited": [
+        "httpx/quickstart.md#11"
+      ]
+    },
+    {
+      "case_id": "q09",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 0.3333333333333333,
+      "citation_correctness": 1.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/advanced/proxies.md#5",
+        "httpx/advanced/timeouts.md#4",
+        "httpx/advanced/clients.md#1",
+        "httpx/advanced/resource-limits.md#0",
+        "httpx/compatibility.md#11"
+      ],
+      "cited": [
+        "httpx/advanced/clients.md#1"
+      ]
+    },
+    {
+      "case_id": "q10",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correctness": 1.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/advanced/clients.md#3",
+        "httpx/compatibility.md#8",
+        "httpx/async.md#4",
+        "httpx/advanced/authentication.md#0",
+        "httpx/advanced/timeouts.md#2"
+      ],
+      "cited": [
+        "httpx/advanced/clients.md#3"
+      ]
+    },
+    {
+      "case_id": "q11",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correctness": 1.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/advanced/clients.md#6",
+        "httpx/advanced/timeouts.md#1",
+        "httpx/advanced/clients.md#7",
+        "httpx/advanced/authentication.md#0",
+        "httpx/advanced/authentication.md#5"
+      ],
+      "cited": [
+        "httpx/advanced/clients.md#6"
+      ]
+    },
+    {
+      "case_id": "q12",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correctness": 1.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/advanced/clients.md#8",
+        "httpx/async.md#3",
+        "httpx/advanced/clients.md#6",
+        "httpx/advanced/clients.md#5",
+        "httpx/advanced/transports.md#16"
+      ],
+      "cited": [
+        "httpx/advanced/clients.md#8"
+      ]
+    },
+    {
+      "case_id": "q13",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correctness": 1.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/advanced/clients.md#11",
+        "httpx/advanced/clients.md#13",
+        "httpx/advanced/clients.md#12",
+        "httpx/async.md#5",
+        "httpx/compatibility.md#15"
+      ],
+      "cited": [
+        "httpx/advanced/clients.md#11"
+      ]
+    },
+    {
+      "case_id": "q14",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correctness": 1.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/async.md#1",
+        "httpx/advanced/clients.md#9",
+        "httpx/advanced/authentication.md#6",
+        "httpx/advanced/authentication.md#7",
+        "httpx/advanced/authentication.md#11"
+      ],
+      "cited": [
+        "httpx/async.md#1"
+      ]
+    },
+    {
+      "case_id": "q15",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 0.5,
+      "citation_correctness": 1.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/async.md#3",
+        "httpx/async.md#4",
+        "httpx/async.md#1",
+        "httpx/advanced/clients.md#3",
+        "httpx/http2.md#2"
+      ],
+      "cited": [
+        "httpx/async.md#4"
+      ]
+    },
+    {
+      "case_id": "q16",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correctness": 1.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/async.md#7",
+        "httpx/advanced/clients.md#14",
+        "httpx/async.md#5",
+        "httpx/async.md#6",
+        "httpx/async.md#3"
+      ],
+      "cited": [
+        "httpx/async.md#7"
+      ]
+    },
+    {
+      "case_id": "q17",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 0.5,
+      "citation_correctness": 1.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/compatibility.md#10",
+        "httpx/async.md#6",
+        "httpx/async.md#5",
+        "httpx/advanced/proxies.md#5",
+        "httpx/quickstart.md#14"
+      ],
+      "cited": [
+        "httpx/async.md#6"
+      ]
+    },
+    {
+      "case_id": "q18",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 0.5,
+      "citation_correctness": 0.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/advanced/timeouts.md#4",
+        "httpx/advanced/timeouts.md#3",
+        "httpx/quickstart.md#18",
+        "httpx/advanced/timeouts.md#2",
+        "httpx/compatibility.md#11"
+      ],
+      "cited": [
+        "httpx/advanced/timeouts.md#4"
+      ]
+    },
+    {
+      "case_id": "q19",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 0.3333333333333333,
+      "citation_correctness": 0.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/exceptions.md#0",
+        "httpx/quickstart.md#20",
+        "httpx/advanced/timeouts.md#3",
+        "httpx/quickstart.md#15",
+        "httpx/quickstart.md#21"
+      ],
+      "cited": [
+        "httpx/exceptions.md#0"
+      ]
+    },
+    {
+      "case_id": "q20",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correctness": 1.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/advanced/timeouts.md#4",
+        "httpx/advanced/timeouts.md#3",
+        "httpx/compatibility.md#11",
+        "httpx/advanced/timeouts.md#2",
+        "httpx/quickstart.md#18"
+      ],
+      "cited": [
+        "httpx/advanced/timeouts.md#4"
+      ]
+    },
+    {
+      "case_id": "q21",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correctness": 1.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/advanced/timeouts.md#3",
+        "httpx/advanced/clients.md#16",
+        "httpx/compatibility.md#11",
+        "httpx/advanced/timeouts.md#4",
+        "httpx/quickstart.md#18"
+      ],
+      "cited": [
+        "httpx/advanced/timeouts.md#3"
+      ]
+    },
+    {
+      "case_id": "q22",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correctness": 1.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/advanced/authentication.md#2",
+        "httpx/quickstart.md#19",
+        "httpx/advanced/proxies.md#5",
+        "httpx/advanced/authentication.md#1",
+        "httpx/http2.md#3"
+      ],
+      "cited": [
+        "httpx/advanced/authentication.md#2"
+      ]
+    },
+    {
+      "case_id": "q23",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correctness": 1.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/advanced/authentication.md#3",
+        "httpx/advanced/authentication.md#4",
+        "httpx/advanced/proxies.md#3",
+        "httpx/quickstart.md#8",
+        "httpx/quickstart.md#7"
+      ],
+      "cited": [
+        "httpx/advanced/authentication.md#3"
+      ]
+    },
+    {
+      "case_id": "q24",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 0.2,
+      "citation_correctness": 0.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/advanced/authentication.md#5",
+        "httpx/advanced/authentication.md#6",
+        "httpx/quickstart.md#19",
+        "httpx/advanced/authentication.md#10",
+        "httpx/advanced/authentication.md#9"
+      ],
+      "cited": [
+        "httpx/advanced/authentication.md#5"
+      ]
+    },
+    {
+      "case_id": "q25",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correctness": 0.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/advanced/ssl.md#1",
+        "httpx/advanced/ssl.md#2",
+        "httpx/advanced/ssl.md#3",
+        "httpx/advanced/ssl.md#4",
+        "httpx/advanced/ssl.md#0"
+      ],
+      "cited": [
+        "httpx/advanced/ssl.md#2"
+      ]
+    },
+    {
+      "case_id": "q26",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 0.3333333333333333,
+      "citation_correctness": 0.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/advanced/ssl.md#0",
+        "httpx/advanced/ssl.md#1",
+        "httpx/advanced/ssl.md#2",
+        "httpx/environment_variables.md#4",
+        "httpx/advanced/ssl.md#3"
+      ],
+      "cited": [
+        "httpx/advanced/ssl.md#0"
+      ]
+    },
+    {
+      "case_id": "q27",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correctness": 0.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/advanced/ssl.md#4",
+        "httpx/advanced/ssl.md#3",
+        "httpx/advanced/ssl.md#6",
+        "httpx/advanced/ssl.md#2",
+        "httpx/advanced/clients.md#3"
+      ],
+      "cited": [
+        "httpx/advanced/ssl.md#6"
+      ]
+    },
+    {
+      "case_id": "q28",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correctness": 0.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/advanced/proxies.md#3",
+        "httpx/advanced/authentication.md#0",
+        "httpx/advanced/authentication.md#3",
+        "httpx/quickstart.md#19",
+        "httpx/advanced/authentication.md#1"
+      ],
+      "cited": [
+        "httpx/advanced/authentication.md#3"
+      ]
+    },
+    {
+      "case_id": "q29",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correctness": 1.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/advanced/proxies.md#1",
+        "httpx/environment_variables.md#2",
+        "httpx/environment_variables.md#3",
+        "httpx/advanced/transports.md#23",
+        "httpx/advanced/transports.md#13"
+      ],
+      "cited": [
+        "httpx/advanced/proxies.md#1"
+      ]
+    },
+    {
+      "case_id": "q30",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correctness": 1.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/advanced/proxies.md#7",
+        "httpx/advanced/transports.md#22",
+        "httpx/advanced/transports.md#13",
+        "httpx/advanced/proxies.md#2",
+        "httpx/advanced/proxies.md#0"
+      ],
+      "cited": [
+        "httpx/advanced/proxies.md#7"
+      ]
+    },
+    {
+      "case_id": "q31",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correctness": 1.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/advanced/event-hooks.md#0",
+        "httpx/compatibility.md#21",
+        "httpx/advanced/event-hooks.md#1",
+        "httpx/advanced/event-hooks.md#2",
+        "httpx/advanced/authentication.md#7"
+      ],
+      "cited": [
+        "httpx/advanced/event-hooks.md#0"
+      ]
+    },
+    {
+      "case_id": "q32",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correctness": 1.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/advanced/event-hooks.md#1",
+        "httpx/compatibility.md#10",
+        "httpx/quickstart.md#15",
+        "httpx/compatibility.md#21",
+        "httpx/advanced/event-hooks.md#0"
+      ],
+      "cited": [
+        "httpx/advanced/event-hooks.md#1"
+      ]
+    },
+    {
+      "case_id": "q33",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correctness": 1.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/advanced/event-hooks.md#2",
+        "httpx/async.md#3",
+        "httpx/compatibility.md#21",
+        "httpx/async.md#0",
+        "httpx/async.md#4"
+      ],
+      "cited": [
+        "httpx/advanced/event-hooks.md#2"
+      ]
+    },
+    {
+      "case_id": "q34",
+      "recall_at_k": 0.0,
+      "reciprocal_rank": 0.0,
+      "citation_correctness": 0.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/advanced/resource-limits.md#0",
+        "httpx/advanced/timeouts.md#4",
+        "httpx/compatibility.md#1",
+        "httpx/advanced/clients.md#1",
+        "httpx/quickstart.md#2"
+      ],
+      "cited": [
+        "httpx/advanced/timeouts.md#4"
+      ]
+    },
+    {
+      "case_id": "q35",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correctness": 1.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/advanced/transports.md#2",
+        "httpx/index.md#3",
+        "httpx/advanced/proxies.md#5",
+        "httpx/async.md#9",
+        "httpx/advanced/timeouts.md#3"
+      ],
+      "cited": [
+        "httpx/advanced/transports.md#2"
+      ]
+    },
+    {
+      "case_id": "q36",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 0.5,
+      "citation_correctness": 0.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/async.md#13",
+        "httpx/advanced/transports.md#9",
+        "httpx/advanced/transports.md#14",
+        "httpx/advanced/transports.md#7",
+        "httpx/advanced/transports.md#8"
+      ],
+      "cited": [
+        "httpx/async.md#13"
+      ]
+    },
+    {
+      "case_id": "q37",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correctness": 1.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/http2.md#1",
+        "httpx/http2.md#0",
+        "httpx/advanced/timeouts.md#0",
+        "httpx/http2.md#3",
+        "httpx/quickstart.md#17"
+      ],
+      "cited": [
+        "httpx/http2.md#1"
+      ]
+    },
+    {
+      "case_id": "q38",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correctness": 1.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/http2.md#3",
+        "httpx/http2.md#0",
+        "httpx/advanced/authentication.md#2",
+        "httpx/advanced/proxies.md#5",
+        "httpx/advanced/event-hooks.md#0"
+      ],
+      "cited": [
+        "httpx/http2.md#3"
+      ]
+    },
+    {
+      "case_id": "q39",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 0.5,
+      "citation_correctness": 1.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/http2.md#0",
+        "httpx/http2.md#3",
+        "httpx/http2.md#1",
+        "httpx/advanced/ssl.md#6",
+        "httpx/advanced/proxies.md#5"
+      ],
+      "cited": [
+        "httpx/http2.md#3"
+      ]
+    },
+    {
+      "case_id": "q40",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correctness": 0.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/compatibility.md#3",
+        "httpx/compatibility.md#17",
+        "httpx/advanced/event-hooks.md#0",
+        "httpx/quickstart.md#21",
+        "httpx/quickstart.md#20"
+      ],
+      "cited": [
+        "httpx/compatibility.md#17"
+      ]
+    },
+    {
+      "case_id": "q41",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 0.5,
+      "citation_correctness": 0.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/http2.md#0",
+        "httpx/compatibility.md#15",
+        "httpx/advanced/event-hooks.md#0",
+        "httpx/compatibility.md#4",
+        "httpx/quickstart.md#11"
+      ],
+      "cited": [
+        "httpx/advanced/event-hooks.md#0"
+      ]
+    },
+    {
+      "case_id": "q42",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correctness": 1.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/compatibility.md#6",
+        "httpx/advanced/clients.md#16",
+        "httpx/quickstart.md#7",
+        "httpx/advanced/clients.md#15",
+        "httpx/quickstart.md#8"
+      ],
+      "cited": [
+        "httpx/compatibility.md#6"
+      ]
+    },
+    {
+      "case_id": "q43",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correctness": 1.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/exceptions.md#0",
+        "httpx/quickstart.md#20",
+        "httpx/compatibility.md#22",
+        "httpx/quickstart.md#21",
+        "httpx/advanced/timeouts.md#3"
+      ],
+      "cited": [
+        "httpx/exceptions.md#0"
+      ]
+    },
+    {
+      "case_id": "q44",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correctness": 1.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/exceptions.md#0",
+        "httpx/compatibility.md#22",
+        "httpx/quickstart.md#20",
+        "httpx/quickstart.md#21",
+        "httpx/advanced/timeouts.md#3"
+      ],
+      "cited": [
+        "httpx/exceptions.md#0"
+      ]
+    },
+    {
+      "case_id": "q45",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 0.5,
+      "citation_correctness": 0.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/advanced/proxies.md#6",
+        "httpx/environment_variables.md#0",
+        "httpx/environment_variables.md#1",
+        "httpx/advanced/proxies.md#0",
+        "httpx/environment_variables.md#2"
+      ],
+      "cited": [
+        "httpx/advanced/proxies.md#6"
+      ]
+    },
+    {
+      "case_id": "q46",
+      "recall_at_k": 0.0,
+      "reciprocal_rank": 0.0,
+      "citation_correctness": 0.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/advanced/transports.md#24",
+        "httpx/environment_variables.md#0",
+        "httpx/advanced/ssl.md#5",
+        "httpx/environment_variables.md#1",
+        "httpx/environment_variables.md#4"
+      ],
+      "cited": [
+        "httpx/advanced/transports.md#24"
+      ]
+    },
+    {
+      "case_id": "q47",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correctness": 1.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/advanced/resource-limits.md#0",
+        "httpx/advanced/timeouts.md#4",
+        "httpx/advanced/clients.md#1",
+        "httpx/advanced/clients.md#3",
+        "httpx/advanced/proxies.md#5"
+      ],
+      "cited": [
+        "httpx/advanced/resource-limits.md#0"
+      ]
+    },
+    {
+      "case_id": "q48",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correctness": 1.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/advanced/resource-limits.md#0",
+        "httpx/async.md#0",
+        "httpx/advanced/proxies.md#5",
+        "httpx/advanced/ssl.md#1",
+        "httpx/advanced/timeouts.md#4"
+      ],
+      "cited": [
+        "httpx/advanced/resource-limits.md#0"
+      ]
+    },
+    {
+      "case_id": "q49",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correctness": 1.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/advanced/text-encodings.md#3",
+        "httpx/advanced/text-encodings.md#0",
+        "httpx/advanced/text-encodings.md#1",
+        "httpx/advanced/text-encodings.md#4",
+        "httpx/advanced/text-encodings.md#2"
+      ],
+      "cited": [
+        "httpx/advanced/text-encodings.md#3"
+      ]
+    },
+    {
+      "case_id": "q50",
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correctness": 0.0,
+      "faithfulness": 1.0,
+      "retrieved": [
+        "httpx/logging.md#3",
+        "httpx/logging.md#0",
+        "httpx/logging.md#4",
+        "httpx/quickstart.md#18",
+        "httpx/async.md#0"
+      ],
+      "cited": [
+        "httpx/logging.md#0"
+      ]
+    }
+  ],
+  "commit": "6086fb65b3544f2cb9e5ede7fdf90f1979c64a57",
+  "provider": "fake",
+  "chunker": "markdown",
+  "chunk_size": 1000,
+  "documents": 18,
+  "chunks": 170
+}

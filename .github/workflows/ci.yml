@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  commits:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }} --verbose
+
+  backend:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --frozen
+      - name: Lint
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: Typecheck
+        run: uv run pyright
+      - name: Test (no API keys)
+        run: uv run pytest -q --cov=rag_pr_gate --cov-report=term
+
+  web:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: pnpm, cache-dependency-path: web/pnpm-lock.yaml }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+        env: { NEXT_TELEMETRY_DISABLED: "1" }
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with: { context: ., file: backend/Dockerfile, push: false, tags: "rag-pr-gate-api:ci", load: true }
+      - uses: docker/build-push-action@v7
+        with: { context: web, push: false, tags: "rag-pr-gate-web:ci" }
+      - name: Smoke test the API image
+        run: |
+          docker run -d --name api -p 8000:8000 rag-pr-gate-api:ci
+          for i in $(seq 1 30); do curl -fsS localhost:8000/health && exit 0; sleep 2; done
+          docker logs api; exit 1
+
+  stats:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - name: Install scc
+        run: |
+          curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors -o scc.tar.gz https://github.com/boyter/scc/releases/download/v3.5.0/scc_Linux_x86_64.tar.gz
+          tar xzf scc.tar.gz scc && sudo mv scc /usr/local/bin/
+      - run: cd backend && uv sync --frozen
+      - name: README "By the numbers" matches the committed results
+        run: make stats-check

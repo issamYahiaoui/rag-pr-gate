@@ -1,0 +1,38 @@
+"""Configuration from the environment, validated by pydantic-settings."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Literal
+
+from pydantic import Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_prefix="GATE_", env_file=".env", extra="ignore")
+
+    provider: Literal["fake", "openai"] = "fake"
+    llm_base_url: str = "https://api.openai.com/v1"
+    llm_api_key: SecretStr = SecretStr("")
+    chat_model: str = "gpt-4.1-mini"
+    judge_model: str = "gpt-4.1-mini"
+    embedding_model: str = "text-embedding-3-small"
+    embedding_dimensions: int = Field(default=1536, gt=0)
+
+    qdrant_url: str = ":memory:"
+    collection: str = "gatekeeper"
+    retriever: Literal["handrolled", "llamaindex"] = "handrolled"
+    chunker: Literal["fixed", "markdown"] = "markdown"
+    chunk_size: int = Field(default=1000, gt=100)
+    top_k: int = Field(default=5, gt=0, le=50)
+    candidates: int = Field(default=20, gt=0)
+    rerank: bool = False
+
+    corpus_dir: Path = REPO_ROOT / "corpus"
+    eval_file: Path = REPO_ROOT / "evals" / "cases.jsonl"
+    gate_threshold: float = Field(default=0.02, ge=0.0, le=1.0)
+
+    cors_origins: list[str] = ["http://localhost:3000"]

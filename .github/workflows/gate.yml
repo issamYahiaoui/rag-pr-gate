@@ -1,0 +1,70 @@
+# The retrieval gate: run the eval on this PR and on its base, post the diff, fail on a drop.
+name: Retrieval gate
+
+on:
+  pull_request:
+    paths:
+      - "backend/src/**"
+      - "backend/pyproject.toml"
+      - "backend/uv.lock"
+      - "corpus/**"
+      - "evals/**"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    env:
+      GATE_PROVIDER: fake
+      PYDANTIC_AI_NO_BANNER: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: astral-sh/setup-uv@v7
+      - name: Eval this PR
+        run: |
+          cd backend && uv sync --frozen
+          uv run gate eval --out ../reports/head.json
+      - name: Eval the base branch
+        run: |
+          git worktree add ../base ${{ github.event.pull_request.base.sha }}
+          if [ -f ../base/backend/src/rag_pr_gate/cli/main.py ]; then
+            cd ../base/backend && uv sync --frozen
+            uv run gate eval --out "$GITHUB_WORKSPACE/reports/base.json"
+          else
+            echo "::notice::Base has no gate yet; this run sets the baseline."
+          fi
+      - name: Compare
+        id: compare
+        run: |
+          set +e
+          uv run --project backend gate compare --base reports/base.json --head reports/head.json --markdown reports/comment.md
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+          cat reports/comment.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Post or update the PR comment
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" \
+            --jq '[.[] | select(.body | startswith("<!-- rag-pr-gate -->"))][0].id // empty')
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@reports/comment.md >/dev/null
+          else
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@reports/comment.md >/dev/null
+          fi
+      - uses: actions/upload-artifact@v7
+        with: { name: eval-reports, path: reports/ }
+      - name: Fail on a drop beyond the threshold
+        if: steps.compare.outputs.status != '0'
+        run: |
+          echo "::error::Retrieval quality dropped beyond the threshold. See the PR comment."
+          exit 1

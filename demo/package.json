@@ -1,0 +1,13 @@
+{
+  "name": "rag-pr-gate-demo",
+  "private": true,
+  "type": "module",
+  "description": "Generates assets/demo.gif, assets/demo.png and docs/walkthrough.mp4. Never recorded by hand.",
+  "scripts": {
+    "record": "node record.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  },
+  "packageManager": "pnpm@10.28.0"
+}

@@ -1,0 +1,179 @@
+"""`gate`: run the eval, compare two reports, and benchmark retrieval."""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import os
+import platform
+import subprocess
+import sys
+from dataclasses import asdict
+from datetime import UTC, datetime
+from pathlib import Path
+
+from rag_pr_gate.adapters import telemetry
+from rag_pr_gate.adapters.eval_files import load_cases, read_report, write_json
+from rag_pr_gate.adapters.fake_embedder import HashingEmbedder
+from rag_pr_gate.adapters.hybrid_retriever import HandRolledHybridRetriever
+from rag_pr_gate.adapters.llamaindex_retriever import LlamaIndexRetriever
+from rag_pr_gate.adapters.qdrant_store import QdrantVectorStore
+from rag_pr_gate.application.bench import measure_retrieval, percentile_stats
+from rag_pr_gate.application.evaluate import RunEval
+from rag_pr_gate.application.ingest import IngestCorpus, chunk_documents
+from rag_pr_gate.application.ports import Retriever
+from rag_pr_gate.bootstrap import build_container, chunker_for
+from rag_pr_gate.config import Settings
+from rag_pr_gate.domain.gate import compare, render_markdown
+
+os.environ.setdefault("PYDANTIC_AI_NO_BANNER", "1")
+
+
+def git_commit() -> str:
+    if sha := os.environ.get("GITHUB_SHA"):
+        return sha
+    try:
+        out = subprocess.run(
+            ["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+    return out.stdout.strip()
+
+
+def _settings(args: argparse.Namespace) -> Settings:
+    overrides: dict[str, object] = {}
+    for key in ("retriever", "chunker", "chunk_size", "top_k"):
+        value = getattr(args, key, None)
+        if value is not None:
+            overrides[key] = value
+    return Settings.model_validate(overrides)
+
+
+async def _eval(args: argparse.Namespace) -> int:
+    telemetry.setup()
+    settings = _settings(args)
+    container = build_container(settings)
+    ingest = await IngestCorpus(container.source, chunker_for(settings), container.retriever)()
+    cases = load_cases(Path(args.cases) if args.cases else settings.eval_file)
+    run = RunEval(container.retriever, container.answerer, container.judge, settings.top_k)
+    report = await run(cases, container.source.load())
+    commit = git_commit()
+    for metric, score in report.metrics.items():
+        telemetry.emit_evaluation(metric, score, report.retriever, commit)
+    data = report.to_dict() | {
+        "commit": commit,
+        "provider": settings.provider,
+        "chunker": settings.chunker,
+        "chunk_size": settings.chunk_size,
+        "documents": ingest.documents,
+        "chunks": ingest.chunks,
+    }
+    write_json(Path(args.out), data)
+    metrics = ", ".join(f"{k}={v:.3f}" for k, v in report.metrics.items())
+    print(f"{report.retriever} over {len(cases)} cases (k={report.k}): {metrics}")
+    telemetry.shutdown()
+    return 0
+
+
+def _compare(args: argparse.Namespace) -> int:
+    head = read_report(Path(args.head))
+    base = read_report(Path(args.base)) if args.base and Path(args.base).exists() else None
+    result = compare(
+        base.metrics if base else None,
+        head.metrics,
+        args.threshold,
+        base.case_recall() if base else None,
+        head.case_recall(),
+    )
+    markdown = render_markdown(result, head.k, len(head.cases), git_commit())
+    if args.markdown:
+        Path(args.markdown).write_text(markdown)
+    print(markdown)
+    return 0 if result.passed else 1
+
+
+def _bench_retriever(name: str, embedder: HashingEmbedder, settings: Settings) -> Retriever:
+    if name == "llamaindex":
+        return LlamaIndexRetriever(embedder, candidates=settings.candidates)
+    store = QdrantVectorStore.connect(":memory:", "bench", embedder.dimensions)
+    return HandRolledHybridRetriever(embedder, store, candidates=settings.candidates)
+
+
+async def _bench(args: argparse.Namespace) -> int:
+    settings = _settings(args)
+    container = build_container(settings)
+    documents = container.source.load()
+    chunks = chunk_documents(documents, chunker_for(settings))
+    queries = [c.question for c in load_cases(settings.eval_file)]
+    delay_s = args.fake_delay_ms / 1000
+    results: dict[str, object] = {}
+    for name in ("handrolled", "llamaindex"):
+        embedder = HashingEmbedder(delay_s=delay_s)
+        retriever = _bench_retriever(name, embedder, settings)
+        await retriever.index(chunks)
+        embedder.calls = 0
+        samples = await measure_retrieval(
+            retriever, queries, settings.top_k, args.runs, args.warmup
+        )
+        total = percentile_stats(samples)
+        overhead = percentile_stats([max(s - delay_s, 0.0) for s in samples])
+        results[name] = {"total": asdict(total), "overhead": asdict(overhead)}
+    data = {
+        "schema_version": "1",
+        "commit": git_commit(),
+        "date": datetime.now(UTC).strftime("%Y-%m-%d"),
+        "machine": _machine(),
+        "runs": args.runs,
+        "warmup": args.warmup,
+        "fake_embedding_delay_ms": args.fake_delay_ms,
+        "chunks": len(chunks),
+        "k": settings.top_k,
+        "retrievers": results,
+    }
+    write_json(Path(args.out), data)
+    print(f"wrote {args.out}")
+    return 0
+
+
+def _machine() -> str:
+    python = platform.python_version()
+    return f"{platform.machine()} {platform.system()}, {os.cpu_count()} CPUs, Python {python}"
+
+
+def _parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="gate", description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    ev = sub.add_parser("eval", help="run the eval set and write a JSON report")
+    ev.add_argument("--out", default="reports/head.json")
+    ev.add_argument("--cases", default=None)
+    ev.add_argument("--retriever", choices=["handrolled", "llamaindex"])
+    ev.add_argument("--chunker", choices=["fixed", "markdown"])
+    ev.add_argument("--chunk-size", dest="chunk_size", type=int)
+    ev.add_argument("--top-k", dest="top_k", type=int)
+
+    cmp_ = sub.add_parser("compare", help="compare a report with the base branch's report")
+    cmp_.add_argument("--base", default=None, help="report from main; missing means first run")
+    cmp_.add_argument("--head", required=True)
+    cmp_.add_argument("--threshold", type=float, default=Settings().gate_threshold)
+    cmp_.add_argument("--markdown", default=None, help="write the PR comment here")
+
+    bench = sub.add_parser("bench", help="benchmark retrieval latency")
+    bench.add_argument("--out", default="bench/results/retrieval.json")
+    bench.add_argument("--runs", type=int, default=200)
+    bench.add_argument("--warmup", type=int, default=20)
+    bench.add_argument("--fake-delay-ms", dest="fake_delay_ms", type=float, default=5.0)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = _parser().parse_args(argv)
+    if args.command == "compare":
+        return _compare(args)
+    runner = _eval if args.command == "eval" else _bench
+    return asyncio.run(runner(args))
+
+
+if __name__ == "__main__":
+    sys.exit(main())
