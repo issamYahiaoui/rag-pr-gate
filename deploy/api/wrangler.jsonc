@@ -25,6 +25,6 @@
   "vars": {
     // The public demo runs on the deterministic fakes, so it spends no LLM tokens.
     "GATE_PROVIDER": "fake",
-    "WEB_ORIGIN": "https://rag-pr-gate-web.workers.dev"
+    "WEB_ORIGIN": "https://rag-pr-gate-web.mr-issam-yahiaoui.workers.dev"
   }
 }
