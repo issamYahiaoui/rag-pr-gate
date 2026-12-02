@@ -1,0 +1,70 @@
+# Run the 50-case eval with real models and publish the result in the README.
+# Dispatched by hand, because it spends tokens. Skips with a notice when the key is not set.
+name: Real-model eval
+
+on:
+  workflow_dispatch:
+    inputs:
+      chat_model:
+        description: Chat model that writes the cited answers
+        default: gpt-4.1-mini
+      judge_model:
+        description: Model that judges faithfulness
+        default: gpt-4.1-mini
+      embedding_model:
+        description: Embedding model
+        default: text-embedding-3-small
+      embedding_dimensions:
+        description: Dimensions of the embedding model
+        default: "1536"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: real-eval
+  cancel-in-progress: false
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    env:
+      GATE_PROVIDER: openai
+      GATE_LLM_API_KEY: ${{ secrets.GATE_LLM_API_KEY }}
+      GATE_LLM_BASE_URL: ${{ vars.GATE_LLM_BASE_URL || 'https://api.openai.com/v1' }}
+      GATE_CHAT_MODEL: ${{ inputs.chat_model }}
+      GATE_JUDGE_MODEL: ${{ inputs.judge_model }}
+      GATE_EMBEDDING_MODEL: ${{ inputs.embedding_model }}
+      GATE_EMBEDDING_DIMENSIONS: ${{ inputs.embedding_dimensions }}
+      PYDANTIC_AI_NO_BANNER: "1"
+    steps:
+      - name: Skip without an API key
+        id: key
+        run: |
+          if [ -z "$GATE_LLM_API_KEY" ]; then
+            echo "::notice::The GATE_LLM_API_KEY secret is not set; skipping the real-model eval."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v7
+        if: steps.key.outputs.present == 'true'
+      - uses: astral-sh/setup-uv@v7
+        if: steps.key.outputs.present == 'true'
+      - name: Eval with real models
+        if: steps.key.outputs.present == 'true'
+        run: |
+          cd backend && uv sync --frozen
+          uv run gate eval --out ../bench/results/eval-real.json
+      - name: Re-render the README table
+        if: steps.key.outputs.present == 'true'
+        run: uv run --project backend python scripts/stats.py --render
+      - name: Commit the result
+        if: steps.key.outputs.present == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bench/results/eval-real.json README.md
+          git diff --cached --quiet && exit 0
+          git commit -m "docs(bench): publish the real-model eval for ${GITHUB_SHA::7}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
