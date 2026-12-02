@@ -8,6 +8,8 @@ from typing import Literal
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from rag_pr_gate.domain.fusion import DEFAULT_CANDIDATES
+
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
@@ -28,7 +30,7 @@ class Settings(BaseSettings):
     chunker: Literal["fixed", "markdown"] = "markdown"
     chunk_size: int = Field(default=1000, gt=100)
     top_k: int = Field(default=5, gt=0, le=50)
-    candidates: int = Field(default=20, gt=0)
+    candidates: int = Field(default=DEFAULT_CANDIDATES, gt=0)
     rerank: bool = False
 
     corpus_dir: Path = REPO_ROOT / "corpus"

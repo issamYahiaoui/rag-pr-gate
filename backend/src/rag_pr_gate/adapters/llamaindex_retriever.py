@@ -16,6 +16,7 @@ from llama_index.core.schema import BaseNode, NodeWithScore, QueryBundle, TextNo
 from llama_index.retrievers.bm25 import BM25Retriever
 
 from rag_pr_gate.application.ports import Embedder
+from rag_pr_gate.domain.fusion import DEFAULT_CANDIDATES
 from rag_pr_gate.domain.models import Chunk, ScoredChunk
 
 _META = ["doc_id", "start", "end", "heading"]
@@ -44,7 +45,7 @@ def _to_scored(item: NodeWithScore, chunks: dict[str, Chunk]) -> ScoredChunk:
 class LlamaIndexRetriever:
     name = "llamaindex"
 
-    def __init__(self, embedder: Embedder, candidates: int = 20) -> None:
+    def __init__(self, embedder: Embedder, candidates: int = DEFAULT_CANDIDATES) -> None:
         self._embedder = embedder
         self._candidates = candidates
         self._fusion: QueryFusionRetriever | None = None
