@@ -1,12 +1,12 @@
 {
-  "coverage_python": 95.6,
+  "coverage_python": 95.7,
   "dependencies": {
     "python": 14,
     "web": 11
   },
   "docker_image": "1.21 GB",
   "loc_source": {
-    "Python": 1614,
+    "Python": 1617,
     "TypeScript": 354
   },
   "loc_tests": {
@@ -15,6 +15,6 @@
   },
   "tests_python": 64,
   "tests_web": 6,
-  "wall_python_s": 26.7,
-  "wall_web_s": 1.1
+  "wall_python_s": 23.9,
+  "wall_web_s": 1.0
 }

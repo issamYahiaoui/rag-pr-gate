@@ -46,11 +46,11 @@ with keys has been made from CI; see the backlog.
 <!-- STATS:START -->
 | Metric | Value | How it was measured |
 |---|---|---|
-| Source lines | 1,614 Python, 354 TypeScript | `scc` over backend/src, web/app, web/components, web/lib, deploy/api/src |
+| Source lines | 1,617 Python, 354 TypeScript | `scc` over backend/src, web/app, web/components, web/lib, deploy/api/src |
 | Test lines | 496 Python, 68 TypeScript | `scc` over backend/tests, web/tests |
 | Tests | 64 Python, 6 web | `pytest --collect-only`, `it(` in web/tests |
-| Line coverage (Python) | 95.6% | `pytest --cov` in `make stats` |
-| Test suite wall time | 26.7 s Python, 1.1 s web | `make stats`, same machine as the benchmark |
+| Line coverage (Python) | 95.7% | `pytest --cov` in `make stats` |
+| Test suite wall time | 23.9 s Python, 1.0 s web | `make stats`, same machine as the benchmark |
 | Direct runtime dependencies | 14 Python, 11 web | `backend/pyproject.toml`, `web/package.json` |
 | API Docker image | 1.21 GB | `docker image inspect` after building `backend/Dockerfile` |
 | Recall@5 | 0.960 | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `6086fb6` |
@@ -103,6 +103,15 @@ flowchart LR
    when it covers the case's quoted evidence span, so the eval set survives chunking changes.
    On a pull request touching retrieval, the workflow evaluates main and the PR, posts the diff
    as a sticky comment, and fails if any metric drops by more than 0.02.
+
+**The gate at work.** [Pull request #2](https://github.com/issamYahiaoui/rag-pr-gate/pull/2)
+narrowed the fusion candidate pool from 20 to 15 per ranking. The gate
+[failed](https://github.com/issamYahiaoui/rag-pr-gate/actions/runs/46829969010) on that commit:
+recall@5 fell from 0.960 to 0.900, with three questions losing their evidence passage. Later
+commits restored the pool and named its default once (`DEFAULT_CANDIDATES` in
+`domain/fusion.py`), and the gate passed on the same pull request with no metric change. The
+sticky comment shows the latest result; both runs are in the pull request's checks. The gate runs
+only when the pull request's net diff touches retrieval code, the corpus or the eval set.
 
 Observability: `docker compose --profile obs up` adds Grafana LGTM on http://localhost:3001 with
 the [Gatekeeper dashboard](ops/grafana/dashboards/gatekeeper.json): retrieval latency, time to

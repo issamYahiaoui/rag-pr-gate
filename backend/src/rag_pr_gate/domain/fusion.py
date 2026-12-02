@@ -2,6 +2,10 @@
 
 from rag_pr_gate.domain.models import Chunk, ScoredChunk
 
+# How many candidates each ranking contributes before fusion. The retrieval gate measured
+# 15 as a recall@5 drop from 0.960 to 0.900 on the eval set (pull request #2).
+DEFAULT_CANDIDATES = 20
+
 
 def reciprocal_rank_fusion(
     rankings: list[list[ScoredChunk]], k: int, constant: int = 60

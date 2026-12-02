@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from rag_pr_gate.application.ports import Embedder, Reranker, VectorStore
 from rag_pr_gate.domain.bm25 import BM25Index
-from rag_pr_gate.domain.fusion import reciprocal_rank_fusion
+from rag_pr_gate.domain.fusion import DEFAULT_CANDIDATES, reciprocal_rank_fusion
 from rag_pr_gate.domain.models import Chunk, ScoredChunk
 
 
@@ -16,7 +16,7 @@ class HandRolledHybridRetriever:
         embedder: Embedder,
         store: VectorStore,
         reranker: Reranker | None = None,
-        candidates: int = 20,
+        candidates: int = DEFAULT_CANDIDATES,
     ) -> None:
         self._embedder = embedder
         self._store = store
