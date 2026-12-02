@@ -41,6 +41,23 @@ def git_commit() -> str:
     return out.stdout.strip()
 
 
+def provenance(settings: Settings) -> dict[str, object]:
+    """What produced a report: the provider, and for real providers the models and the date."""
+    data: dict[str, object] = {
+        "provider": settings.provider,
+        "chunker": settings.chunker,
+        "chunk_size": settings.chunk_size,
+    }
+    if settings.provider != "fake":
+        data["models"] = {
+            "chat": settings.chat_model,
+            "judge": settings.judge_model,
+            "embedding": settings.embedding_model,
+        }
+        data["date"] = datetime.now(UTC).strftime("%Y-%m-%d")
+    return data
+
+
 def _settings(args: argparse.Namespace) -> Settings:
     overrides: dict[str, object] = {}
     for key in ("retriever", "chunker", "chunk_size", "top_k"):
@@ -63,9 +80,7 @@ async def _eval(args: argparse.Namespace) -> int:
         telemetry.emit_evaluation(metric, score, report.retriever, commit)
     data = report.to_dict() | {
         "commit": commit,
-        "provider": settings.provider,
-        "chunker": settings.chunker,
-        "chunk_size": settings.chunk_size,
+        **provenance(settings),
         "documents": ingest.documents,
         "chunks": ingest.chunks,
     }
