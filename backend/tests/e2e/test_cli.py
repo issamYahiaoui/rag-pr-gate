@@ -3,7 +3,8 @@
 import json
 from pathlib import Path
 
-from rag_pr_gate.cli.main import main
+from rag_pr_gate.cli.main import main, provenance
+from rag_pr_gate.config import Settings
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -80,3 +81,14 @@ def test_bench_reports_percentiles_for_both_retrievers(tmp_path: Path) -> None:
     assert data["runs"] == 30
     assert total["p50_ms"] <= total["p95_ms"]
     assert total["p50_ms"] >= 1.0
+
+
+def test_provenance_names_the_models_only_for_real_providers() -> None:
+    fake = provenance(Settings(provider="fake"))
+    assert fake["provider"] == "fake"
+    assert "models" not in fake
+    real = provenance(
+        Settings(provider="openai", chat_model="c", judge_model="j", embedding_model="e")
+    )
+    assert real["models"] == {"chat": "c", "judge": "j", "embedding": "e"}
+    assert isinstance(real["date"], str)

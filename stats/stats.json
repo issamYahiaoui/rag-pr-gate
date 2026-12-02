@@ -6,15 +6,15 @@
   },
   "docker_image": "1.21 GB",
   "loc_source": {
-    "Python": 1617,
+    "Python": 1629,
     "TypeScript": 354
   },
   "loc_tests": {
-    "Python": 496,
+    "Python": 556,
     "TypeScript": 68
   },
-  "tests_python": 64,
+  "tests_python": 67,
   "tests_web": 6,
-  "wall_python_s": 23.9,
-  "wall_web_s": 1.0
+  "wall_python_s": 25.3,
+  "wall_web_s": 1.3
 }

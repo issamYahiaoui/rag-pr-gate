@@ -38,19 +38,23 @@ passages that hold the evidence. Those numbers are with the offline fakes (a has
 an extractive answerer), so they measure the retrieval logic, not a model.
 
 Reproduce: `make eval` (writes `reports/head.json`). With real models: set `GATE_PROVIDER=openai`
-and the keys above, then `make eval`. The real-model number is not published yet because no run
-with keys has been made from CI; see the backlog.
+and the keys above, then `make eval`. In CI, the manually dispatched
+[`Real-model eval`](.github/workflows/real-eval.yml) workflow does the same when the
+`GATE_LLM_API_KEY` secret is set (base URL from the `GATE_LLM_BASE_URL` variable, models as
+inputs), commits `bench/results/eval-real.json`, and adds its recall, MRR, citation correctness
+and faithfulness rows, with the models, commit and date, to the table below. Until it has run,
+the table shows only the fake-model numbers.
 
 ## By the numbers
 
 <!-- STATS:START -->
 | Metric | Value | How it was measured |
 |---|---|---|
-| Source lines | 1,617 Python, 354 TypeScript | `scc` over backend/src, web/app, web/components, web/lib, deploy/api/src |
-| Test lines | 496 Python, 68 TypeScript | `scc` over backend/tests, web/tests |
-| Tests | 64 Python, 6 web | `pytest --collect-only`, `it(` in web/tests |
+| Source lines | 1,629 Python, 354 TypeScript | `scc` over backend/src, web/app, web/components, web/lib, deploy/api/src |
+| Test lines | 556 Python, 68 TypeScript | `scc` over backend/tests, web/tests |
+| Tests | 67 Python, 6 web | `pytest --collect-only`, `it(` in web/tests |
 | Line coverage (Python) | 95.7% | `pytest --cov` in `make stats` |
-| Test suite wall time | 23.9 s Python, 1.0 s web | `make stats`, same machine as the benchmark |
+| Test suite wall time | 25.3 s Python, 1.3 s web | `make stats`, same machine as the benchmark |
 | Direct runtime dependencies | 14 Python, 11 web | `backend/pyproject.toml`, `web/package.json` |
 | API Docker image | 1.21 GB | `docker image inspect` after building `backend/Dockerfile` |
 | Recall@5 | 0.960 | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `6086fb6` |

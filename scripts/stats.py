@@ -2,6 +2,8 @@
 
   --write  measure everything (scc, test suites, coverage, docker image if available),
            store stats/stats.json, and rewrite the README table.
+  --render re-render the table from the committed JSON files only (used by the real-model
+           eval workflow after it writes bench/results/eval-real.json).
   --check  recompute the deterministic numbers (lines of code, test count, dependencies),
            re-render the table from the committed JSON files, and fail if the README differs.
 """
@@ -22,6 +24,7 @@ README = ROOT / "README.md"
 STATS = ROOT / "stats" / "stats.json"
 BENCH = ROOT / "bench" / "results" / "retrieval.json"
 EVAL = ROOT / "bench" / "results" / "eval.json"
+EVAL_REAL = ROOT / "bench" / "results" / "eval-real.json"
 START, END = "<!-- STATS:START -->", "<!-- STATS:END -->"
 
 SOURCE = ["backend/src", "web/app", "web/components", "web/lib", "deploy/api/src"]
@@ -92,6 +95,23 @@ def fmt_loc(loc: dict[str, int]) -> str:
     return ", ".join(f"{n:,} {lang}" for lang, n in sorted(loc.items()))
 
 
+def real_eval_rows(ev: dict[str, object]) -> list[tuple[str, str, str]]:
+    """Rows for the eval with real models, written by the `Real-model eval` workflow."""
+    m, models, cases = ev["metrics"], ev["models"], ev["cases"]
+    assert isinstance(m, dict) and isinstance(models, dict) and isinstance(cases, list)
+    how = (
+        f"`Real-model eval` workflow: {len(cases)} cases, k={ev['k']}, chat `{models['chat']}`, "
+        f"judge `{models['judge']}`, embedding `{models['embedding']}`; "
+        f"commit `{str(ev['commit'])[:7]}`, {ev['date']}"
+    )
+    return [
+        (f"Recall@{ev['k']}, real models", f"{m['recall_at_k']:.3f}", how),
+        ("MRR, real models", f"{m['mrr']:.3f}", how),
+        ("Citation correctness, real models", f"{m['citation_correctness']:.3f}", how),
+        ("Faithfulness, real models", f"{m['faithfulness']:.3f}", how + "; LLM judge"),
+    ]
+
+
 def render(stats: dict[str, object]) -> str:
     bench = json.loads(BENCH.read_text())
     ev = json.loads(EVAL.read_text())
@@ -125,6 +145,8 @@ def render(stats: dict[str, object]) -> str:
         ("Retrieval latency, LlamaIndex", f"p50 {li['total']['p50_ms']:.2f} ms, p95 {li['total']['p95_ms']:.2f} ms", how_bench),
         ("Retrieval overhead, LlamaIndex", f"p50 {li['overhead']['p50_ms']:.2f} ms, p95 {li['overhead']['p95_ms']:.2f} ms", "latency minus the fixed embedding delay"),
     ]
+    if EVAL_REAL.exists():
+        rows += real_eval_rows(json.loads(EVAL_REAL.read_text()))
     lines = ["| Metric | Value | How it was measured |", "|---|---|---|"]
     lines += [f"| {a} | {b} | {c} |" for a, b, c in rows]
     lines.append("")
@@ -143,9 +165,14 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--write", action="store_true")
+    mode.add_argument("--render", action="store_true")
     mode.add_argument("--check", action="store_true")
     args = parser.parse_args()
     previous = json.loads(STATS.read_text()) if STATS.exists() else {}
+    if args.render:
+        README.write_text(splice(README.read_text(), render(previous)))
+        print("re-rendered the README table from the committed results")
+        return 0
     stats = {**previous, **deterministic()}
     if args.write:
         stats |= measured(previous)
