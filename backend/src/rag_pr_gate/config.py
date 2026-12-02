@@ -28,7 +28,7 @@ class Settings(BaseSettings):
     chunker: Literal["fixed", "markdown"] = "markdown"
     chunk_size: int = Field(default=1000, gt=100)
     top_k: int = Field(default=5, gt=0, le=50)
-    candidates: int = Field(default=20, gt=0)
+    candidates: int = Field(default=15, gt=0)
     rerank: bool = False
 
     corpus_dir: Path = REPO_ROOT / "corpus"
