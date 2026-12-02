@@ -1,3 +1,9 @@
+## [0.1.1](https://github.com/issamYahiaoui/rag-pr-gate/compare/v0.1.0...v0.1.1) (2026-12-02)
+
+### Bug Fixes
+
+* **deploy:** point WEB_ORIGIN at the real workers.dev host so CORS allows the UI ([69bbeea](https://github.com/issamYahiaoui/rag-pr-gate/commit/69bbeead917a08ed057f95084e078eba452f8a04))
+
 ## [0.1.0](https://github.com/issamYahiaoui/rag-pr-gate/compare/v0.0.0...v0.1.0) (2026-12-02)
 
 ### Features
