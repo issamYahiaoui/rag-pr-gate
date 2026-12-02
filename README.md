@@ -104,6 +104,13 @@ flowchart LR
    On a pull request touching retrieval, the workflow evaluates main and the PR, posts the diff
    as a sticky comment, and fails if any metric drops by more than 0.02.
 
+**The gate at work.** [Pull request #2](https://github.com/issamYahiaoui/rag-pr-gate/pull/2)
+narrowed the fusion candidate pool from 20 to 15 per ranking. The gate
+[failed](https://github.com/issamYahiaoui/rag-pr-gate/actions/runs/46829969010) on that commit:
+recall@5 fell from 0.960 to 0.900, with three questions losing their evidence passage. The next
+commit restored the pool and the gate passed on the same pull request. The comment and both runs
+are on the pull request.
+
 Observability: `docker compose --profile obs up` adds Grafana LGTM on http://localhost:3001 with
 the [Gatekeeper dashboard](ops/grafana/dashboards/gatekeeper.json): retrieval latency, time to
 first token, LLM call duration, tokens, chat errors, and eval scores over time from
