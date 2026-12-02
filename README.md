@@ -107,9 +107,11 @@ flowchart LR
 **The gate at work.** [Pull request #2](https://github.com/issamYahiaoui/rag-pr-gate/pull/2)
 narrowed the fusion candidate pool from 20 to 15 per ranking. The gate
 [failed](https://github.com/issamYahiaoui/rag-pr-gate/actions/runs/46829969010) on that commit:
-recall@5 fell from 0.960 to 0.900, with three questions losing their evidence passage. The next
-commit restored the pool and the gate passed on the same pull request. The comment and both runs
-are on the pull request.
+recall@5 fell from 0.960 to 0.900, with three questions losing their evidence passage. Later
+commits restored the pool and named its default once (`DEFAULT_CANDIDATES` in
+`domain/fusion.py`), and the gate passed on the same pull request with no metric change. The
+sticky comment shows the latest result; both runs are in the pull request's checks. The gate runs
+only when the pull request's net diff touches retrieval code, the corpus or the eval set.
 
 Observability: `docker compose --profile obs up` adds Grafana LGTM on http://localhost:3001 with
 the [Gatekeeper dashboard](ops/grafana/dashboards/gatekeeper.json): retrieval latency, time to
