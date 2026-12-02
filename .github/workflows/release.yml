@@ -77,6 +77,10 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm exec opennextjs-cloudflare build
           pnpm exec opennextjs-cloudflare deploy
+      - name: Show the Cloudflare API errors from the wrangler log
+        # wrangler prints only "A request to the Cloudflare API (...) failed"; the codes are in its log.
+        if: failure() && steps.secrets.outputs.present == 'true'
+        run: grep -hiE '"code"|"message"|error' ~/.config/.wrangler/logs/*.log | tail -40 || true
       - name: Smoke test the live URLs
         if: steps.secrets.outputs.present == 'true'
         env:
