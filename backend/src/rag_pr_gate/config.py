@@ -38,3 +38,10 @@ class Settings(BaseSettings):
     gate_threshold: float = Field(default=0.02, ge=0.0, le=1.0)
 
     cors_origins: list[str] = ["http://localhost:3000"]
+
+    # Limits for a public deployment. The playground runs with these on.
+    rate_limit_per_minute: int = Field(default=60, ge=0)  # per client on /api/; 0 turns it off
+    max_body_bytes: int = Field(default=64_000, gt=0)
+    request_timeout_s: float = Field(default=30.0, gt=0)
+    client_ip_header: str | None = None  # e.g. cf-connecting-ip behind Cloudflare
+    ingest_enabled: bool = True  # POST /api/ingest fetches a URL and changes the shared index
