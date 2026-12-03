@@ -23,7 +23,7 @@ export function AnswerText({
             type="button"
             onClick={() => onCite(passage)}
             aria-label={`Open source ${segment.n}: ${passage.doc_id}`}
-            className="mx-0.5 rounded bg-accent px-1.5 text-xs font-semibold text-accent-foreground align-super hover:opacity-80"
+            className="cite"
           >
             {segment.n}
           </button>

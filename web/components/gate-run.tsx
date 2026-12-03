@@ -1,4 +1,3 @@
-import { CircleCheck, CircleX } from "lucide-react";
 import Link from "next/link";
 
 import { Card } from "@/components/ui/card";
@@ -8,51 +7,47 @@ import { type RecordedRun, formatDelta, formatMetric } from "@/lib/recorded";
 export function GateRun({ run, step }: { run: RecordedRun; step: number }) {
   const verdict = run.passed ? "passed" : "failed";
   return (
-    <Card className="space-y-3">
+    <Card className="space-y-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3
-          className={`flex items-center gap-2 font-semibold ${run.passed ? "text-green-700 dark:text-green-400" : "text-red-700 dark:text-red-400"}`}
-        >
-          {run.passed ? <CircleCheck className="h-4 w-4" /> : <CircleX className="h-4 w-4" />}
+        <h2 className={`state ${run.passed ? "ok" : "fail"} text-xl`}>
           Step {step}: gate {verdict}
-        </h3>
-        <a className="text-xs text-muted-foreground underline" href={run.run_url}>
+        </h2>
+        <a className="meta underline" href={run.run_url}>
           Actions run · commit {run.commit.slice(0, 7)}
         </a>
       </div>
       <p className="text-sm">{run.summary}</p>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[22rem] text-sm">
-          <caption className="sr-only">Gate metrics, main against the pull request</caption>
+      <div className="scroll">
+        <table>
+          <caption className="sr">Gate metrics, main against the pull request</caption>
           <thead>
-            <tr className="border-b border-border text-left text-muted-foreground">
-              <th className="py-1 pr-2 font-medium">Metric</th>
-              <th className="px-2 py-1 text-right font-medium">main</th>
-              <th className="px-2 py-1 text-right font-medium">this PR</th>
-              <th className="py-1 pl-2 text-right font-medium">Δ</th>
+            <tr>
+              <th>Metric</th>
+              <th className="num">main</th>
+              <th className="num">this PR</th>
+              <th className="num">Δ</th>
             </tr>
           </thead>
-          <tbody className="font-mono">
+          <tbody>
             {run.metrics.map((m) => (
-              <tr key={m.metric} className="border-b border-border last:border-0">
-                <td className="py-1 pr-2 font-sans">{m.label}</td>
-                <td className="px-2 py-1 text-right">{formatMetric(m.base)}</td>
-                <td className="px-2 py-1 text-right">{formatMetric(m.head)}</td>
-                <td
-                  className={`py-1 pl-2 text-right ${m.failed ? "font-semibold text-red-700 dark:text-red-400" : ""}`}
-                >
-                  {formatDelta(m.delta)}
-                  {m.failed ? <span className="sr-only"> (beyond the threshold)</span> : null}
-                  {m.failed ? <span aria-hidden="true"> ✗</span> : null}
+              <tr key={m.metric}>
+                <td>
+                  {m.label}
+                  {m.failed ? (
+                    <span className="state fail mt-1 flex text-xs">beyond the threshold</span>
+                  ) : null}
                 </td>
+                <td className="num font-mono">{formatMetric(m.base)}</td>
+                <td className="num font-mono">{formatMetric(m.head)}</td>
+                <td className={`num font-mono ${m.failed ? "font-semibold" : ""}`}>{formatDelta(m.delta)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       {run.changed_cases.length > 0 ? (
-        <div className="space-y-1 text-sm">
-          <p className="text-muted-foreground">
+        <div className="space-y-2 text-sm">
+          <p className="muted">
             Questions whose evidence passage{" "}
             {run.changed_cases.every((c) => c.change === "lost") ? "fell out of" : "moved in or out of"} the
             top results:
@@ -61,9 +56,9 @@ export function GateRun({ run, step }: { run: RecordedRun; step: number }) {
             {run.changed_cases.map((c) => (
               <li key={c.id} className="flex flex-wrap items-baseline gap-x-2">
                 <span>
-                  <code className="text-xs">{c.id}</code> {c.change}: {c.question}
+                  <code>{c.id}</code> {c.change}: {c.question}
                 </span>
-                <Link className="text-xs underline" href={`/#q=${encodeURIComponent(c.question)}`}>
+                <Link className="meta underline" href={`/#q=${encodeURIComponent(c.question)}`}>
                   Ask it live
                 </Link>
               </li>
@@ -71,7 +66,7 @@ export function GateRun({ run, step }: { run: RecordedRun; step: number }) {
           </ul>
         </div>
       ) : (
-        <p className="text-sm text-muted-foreground">No question changed its result.</p>
+        <p className="muted text-sm">No question changed its result.</p>
       )}
     </Card>
   );

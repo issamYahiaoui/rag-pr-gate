@@ -60,21 +60,21 @@ export function Chat() {
   }, [sendMessage]);
 
   return (
-    <div className="grid h-dvh grid-cols-1 md:grid-cols-[1fr_24rem]">
-      <main className="flex min-h-0 flex-col">
-        <header className="space-y-2 border-b border-border px-4 py-4 sm:px-6">
-          <h1 className="text-lg font-semibold">🚧 Gatekeeper</h1>
+    <div className="grid h-[calc(100dvh-73px)] grid-cols-1 md:grid-cols-[1fr_26rem]">
+      <main id="main" className="flex min-h-0 flex-col">
+        <div className="space-y-3 border-b border-line px-4 py-4 sm:px-6">
           <SiteNav current="/" />
-          <p className="text-sm text-muted-foreground">
+          <h1 className="text-2xl sm:text-3xl">Ask the httpx docs</h1>
+          <p className="muted text-sm">
             Ask the httpx docs. Every answer cites the passage it came from. This runs live on the
             project&apos;s API: real hybrid retrieval, with the offline extractive answerer instead of an LLM,
             so no tokens are spent. Nothing you type is stored.
           </p>
-        </header>
+        </div>
         <section className="flex-1 space-y-4 overflow-y-auto px-4 py-6 sm:px-6" aria-live="polite">
           {messages.map((message) =>
             message.role === "user" ? (
-              <p key={message.id} className="ml-auto w-fit max-w-[80%] rounded-lg bg-muted px-3 py-2">
+              <p key={message.id} className="ml-auto w-fit max-w-[80%] rounded-2xl bg-fill-2 px-4 py-2">
                 {textOf(message)}
               </p>
             ) : (
@@ -82,17 +82,23 @@ export function Chat() {
             ),
           )}
           {error ? (
-            <p role="alert" className="text-sm text-red-700 dark:text-red-400">
-              {describeError(error)}
+            <p role="alert" className="out error text-sm">
+              Error: {describeError(error)}
             </p>
           ) : null}
         </section>
-        <div className="flex flex-wrap items-center gap-2 border-t border-border px-4 pt-3 sm:px-6">
-          <span className="text-xs text-muted-foreground">Try:</span>
+        <div className="chips items-center border-t border-line px-4 pt-3 max-sm:flex-nowrap max-sm:overflow-x-auto sm:px-6">
+          <span className="meta">Try:</span>
           {PRESETS.map((q) => (
-            <Button key={q} variant="outline" size="sm" disabled={busy} onClick={() => ask(q)}>
+            <button
+              key={q}
+              type="button"
+              className="chip shrink-0 disabled:cursor-not-allowed disabled:opacity-45"
+              disabled={busy}
+              onClick={() => ask(q)}
+            >
               {q}
-            </Button>
+            </button>
           ))}
         </div>
         <form
@@ -109,7 +115,7 @@ export function Chat() {
             aria-label="Question"
             maxLength={MAX_QUESTION_CHARS}
           />
-          <Button type="submit" disabled={busy || !input.trim()} aria-label="Send">
+          <Button type="submit" size="icon" disabled={busy || !input.trim()} aria-label="Send">
             <Send className="h-4 w-4" />
           </Button>
         </form>
@@ -118,7 +124,7 @@ export function Chat() {
         {open ? (
           <SourcePanel key={open.chunk_id} passage={open} onClose={() => setOpen(null)} />
         ) : (
-          <div className="flex h-full items-center justify-center border-l border-border p-6 text-center text-sm text-muted-foreground">
+          <div className="meta flex h-full items-center justify-center border-l border-line p-6 text-center">
             Click a citation to open its source passage.
           </div>
         )}
@@ -133,16 +139,16 @@ function AssistantMessage({ message, onCite }: { message: UIMessage; onCite: (p:
   return (
     <Card className="space-y-3">
       {passages.length > 0 ? (
-        <p className="flex items-center gap-1 text-xs text-muted-foreground">
+        <p className="meta flex items-center gap-1">
           <Search className="h-3 w-3" /> Searched {passages.length} passages
         </p>
       ) : null}
       {text ? <AnswerText text={text} passages={passages} onCite={onCite} /> : null}
       {passages.length > 0 ? (
-        <ol className="space-y-1 text-xs text-muted-foreground">
+        <ol className="meta space-y-1">
           {passages.map((p) => (
             <li key={p.chunk_id}>
-              <button type="button" className="hover:underline" onClick={() => onCite(p)}>
+              <button type="button" className="text-start hover:underline" onClick={() => onCite(p)}>
                 [{p.n}] {p.doc_id} · {p.heading}
               </button>
             </li>

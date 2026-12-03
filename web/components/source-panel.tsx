@@ -25,23 +25,18 @@ export function SourcePanel({ passage, onClose }: { passage: Passage; onClose: (
   return (
     <aside
       aria-label="Source passage"
-      className="flex h-full flex-col gap-3 border-l border-border bg-card p-4"
+      className="flex h-full flex-col gap-3 border-l border-line bg-fill p-4"
     >
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="text-xs text-muted-foreground">Source [{passage.n}]</p>
-          <h2 className="font-semibold">{passage.heading || passage.doc_id}</h2>
+          <p className="text-xs text-ink-meta">Source [{passage.n}]</p>
+          <h2 className="text-xl">{passage.heading || passage.doc_id}</h2>
           {link ? (
-            <a
-              className="text-xs text-muted-foreground underline"
-              href={link}
-              target="_blank"
-              rel="noreferrer"
-            >
+            <a className="text-xs text-ink-meta underline" href={link} target="_blank" rel="noreferrer">
               {passage.doc_id}
             </a>
           ) : (
-            <p className="text-xs text-muted-foreground">{passage.doc_id}</p>
+            <p className="text-xs text-ink-meta">{passage.doc_id}</p>
           )}
         </div>
         <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close source">
@@ -49,15 +44,15 @@ export function SourcePanel({ passage, onClose }: { passage: Passage; onClose: (
         </Button>
       </div>
       {error ? (
-        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
-          {error}
+        <p role="alert" className="out error text-sm">
+          Could not load the passage: {error}
         </p>
       ) : null}
-      <pre className="flex-1 overflow-auto rounded-md bg-muted p-3 text-xs leading-5 whitespace-pre-wrap">
+      <pre className="out flex-1 overflow-auto text-xs leading-5 whitespace-pre-wrap">
         {source ? source.text : passage.text}
       </pre>
       {source ? (
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-ink-meta">
           Characters {source.start}–{source.end} of the document.
         </p>
       ) : null}
