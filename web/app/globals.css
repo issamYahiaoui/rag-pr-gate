@@ -1,39 +1,56 @@
 @import "tailwindcss";
+/* The shared black and white design system, kept as downloaded. It sits in the base layer so
+   Tailwind utilities still win over its element rules. */
+@import "../styles/ink/ink.css" layer(base);
 
-:root {
-  --background: oklch(0.99 0 0);
-  --foreground: oklch(0.2 0 0);
-  --muted: oklch(0.96 0 0);
-  --muted-foreground: oklch(0.5 0 0);
-  --border: oklch(0.9 0 0);
-  --accent: oklch(0.72 0.17 65);
-  --accent-foreground: oklch(0.2 0 0);
-  --card: oklch(1 0 0);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: oklch(0.17 0 0);
-    --foreground: oklch(0.95 0 0);
-    --muted: oklch(0.24 0 0);
-    --muted-foreground: oklch(0.7 0 0);
-    --border: oklch(0.3 0 0);
-    --card: oklch(0.2 0 0);
-  }
-}
-
+/* Tailwind colour utilities map onto the design tokens, so every colour in the UI is one of them. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-border: var(--border);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-card: var(--card);
+  --color-page: var(--page);
+  --color-fill: var(--fill);
+  --color-fill-2: var(--fill-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-meta: var(--ink-meta);
+  --color-on-ink: var(--on-ink);
+  --font-display: var(--font-display);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
+@layer components {
+  /* Controls need a 3:1 border against the page in both themes. */
+  .chip {
+    border-color: var(--line-strong);
+  }
+
+  /* A citation marker inside answer text: a small ink pill. */
+  .cite {
+    margin-inline: 2px;
+    padding: 0 7px;
+    border-radius: var(--radius-pill);
+    background: var(--ink);
+    color: var(--on-ink);
+    font: 500 12px/1.5 var(--font-sans);
+    vertical-align: super;
+    cursor: pointer;
+  }
+  .cite:hover {
+    background: var(--ink-hover);
+  }
+
+  /* The header on a phone keeps the name, the two links and the theme button on one line. */
+  @media (max-width: 480px) {
+    .top .wrap {
+      gap: 0;
+    }
+    .top nav a,
+    .theme {
+      padding: 0 8px;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    .brand {
+      font-size: 18px;
+    }
+  }
 }

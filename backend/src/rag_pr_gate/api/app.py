@@ -17,6 +17,7 @@ from pydantic_ai.ui.vercel_ai import VercelAIAdapter
 
 from rag_pr_gate.adapters import telemetry
 from rag_pr_gate.adapters.loaders import PublicUrlFetcher
+from rag_pr_gate.api.limits import PublicLimitsMiddleware
 from rag_pr_gate.api.schemas import (
     Health,
     IngestResponse,
@@ -30,6 +31,7 @@ from rag_pr_gate.bootstrap import Container, build_container, chunker_for
 from rag_pr_gate.config import Settings
 from rag_pr_gate.domain.addresses import NonPublicAddressError
 from rag_pr_gate.domain.models import Chunk, Document
+from rag_pr_gate.domain.rate_limit import SlidingWindowLimiter
 
 log = logging.getLogger("rag_pr_gate.api")
 os.environ.setdefault("PYDANTIC_AI_NO_BANNER", "1")
@@ -56,10 +58,22 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         log.info("indexed %d chunks with %s", len(state.chunks), state.container.retriever.name)
         yield
 
-    app = FastAPI(title="Gatekeeper", version="0.0.0", lifespan=lifespan)
+    settings = state.container.settings
+    app = FastAPI(
+        title="Gatekeeper",
+        version="0.0.0",
+        lifespan=lifespan,
+        max_body_size=settings.max_body_bytes,
+    )
+    app.add_middleware(
+        PublicLimitsMiddleware,
+        limiter=SlidingWindowLimiter(limit=settings.rate_limit_per_minute),
+        timeout_s=settings.request_timeout_s,
+        client_ip_header=settings.client_ip_header,
+    )
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=state.container.settings.cors_origins,
+        allow_origins=settings.cors_origins,
         allow_methods=["GET", "POST"],
         allow_headers=["*"],
     )
@@ -90,6 +104,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.post("/api/ingest")
     async def ingest_url(body: IngestUrlRequest) -> IngestResponse:
+        if not settings.ingest_enabled:
+            raise HTTPException(status_code=403, detail="ingestion is turned off on this server")
         try:
             document = await PublicUrlFetcher().fetch(str(body.url))
         except NonPublicAddressError as exc:

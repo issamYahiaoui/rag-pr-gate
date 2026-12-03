@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Smoke-test a deployed Gatekeeper: health, a retrieval, a streamed chat answer with a
-# citation, and the web page. Fails loudly on the first broken check.
+# citation, the playground page, the recorded gate view, and that ingestion is off. Fails loudly on the first broken check.
 set -euo pipefail
 api="${1:?api url}"; web="${2:?web url}"
 
@@ -17,5 +17,10 @@ expect retrieve '"chunk_id"' -X POST "$api/api/retrieve" -H 'content-type: appli
   -d '{"query":"default timeout","k":3}'
 expect chat-citation '[1]' -N -X POST "$api/api/chat" -H 'content-type: application/json' \
   -d '{"trigger":"submit-message","id":"smoke","messages":[{"id":"m1","role":"user","parts":[{"type":"text","text":"How do I enable HTTP/2?"}]}]}'
-expect web 'Gatekeeper' "$web"
+expect playground 'What is the default timeout?' "$web"
+expect gate-view 'Recorded, not live.' "$web/gate"
+status="$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 -X POST "$api/api/ingest" \
+  -H 'content-type: application/json' -d '{"url":"https://example.com/"}')"
+[ "$status" = 403 ] || { echo "FAIL ingest-off: HTTP $status, expected 403"; exit 1; }
+echo "ok   ingest-off"
 echo "smoke test passed: $api $web"

@@ -55,6 +55,12 @@ async function typeSlowly(page, text) {
   await page.keyboard.type(text, { delay: 45 });
 }
 
+// The page asks "How do I enable HTTP/2?" on load; wait for its cited answer.
+async function opening(page) {
+  await page.getByRole("button", { name: /Open source 1/ }).first().waitFor();
+  await sleep(1200);
+}
+
 async function ask(page, question, { typed = true } = {}) {
   if (typed) {
     await typeSlowly(page, question);
@@ -72,17 +78,17 @@ function gateSlide(comment, headLine, baseLine) {
     .filter((l) => l.startsWith("| ") && !l.startsWith("| Metric") && !l.startsWith("|---"))
     .map((l) => l.split("|").slice(1, -1).map((c) => c.trim()));
   const cells = rows
-    .map((r) => `<tr>${r.map((c, i) => `<td class="${i ? "num" : ""} ${c.includes("❌") ? "bad" : ""}">${c}</td>`).join("")}</tr>`)
+    .map((r) => `<tr>${r.map((c, i) => `<td class="${i ? "num" : ""} ${c.includes("❌") ? "bad" : ""}">${c.replace("❌", "(fails)")}</td>`).join("")}</tr>`)
     .join("");
   const verdict = comment.includes("gate failed") ? "failed" : "passed";
   return `<!doctype html><html><head><meta charset="utf-8"><style>
-    body{margin:0;background:#0d1117;color:#e6edf3;font:16px/1.5 system-ui,sans-serif;display:flex;justify-content:center;padding:40px}
-    .card{width:900px;border:1px solid #30363d;border-radius:8px;background:#161b22}
-    .head{padding:12px 16px;border-bottom:1px solid #30363d;color:#8b949e}
-    .body{padding:16px 24px} h3{margin:4px 0 12px} table{border-collapse:collapse;width:100%}
-    td,th{border:1px solid #30363d;padding:6px 12px} th{text-align:left;background:#0d1117} .num{text-align:right;font-family:ui-monospace,monospace}
-    .bad{color:#f85149;font-weight:600} pre{background:#0d1117;padding:12px;border-radius:6px;color:#8b949e;font-size:13px;white-space:pre-wrap}
-    .x{color:${verdict === "failed" ? "#f85149" : "#3fb950"}}
+    body{margin:0;background:#0a0a0a;color:#f5f5f5;font:16px/1.5 system-ui,sans-serif;display:flex;justify-content:center;padding:40px}
+    .card{width:900px;border:1px solid #2e2e2e;border-radius:24px;background:#141414}
+    .head{padding:14px 24px;border-bottom:1px solid #2e2e2e;color:#9a9a9a}
+    .body{padding:16px 24px} h3{margin:4px 0 12px;display:flex;align-items:center;gap:10px} table{border-collapse:collapse;width:100%}
+    td,th{border-bottom:1px solid #2e2e2e;padding:8px 12px 8px 0} th{text-align:left;color:#9a9a9a;font-weight:500} .num{text-align:right;font-family:ui-monospace,monospace}
+    .bad{font-weight:700} pre{background:#0a0a0a;border:1px solid #2e2e2e;padding:12px;border-radius:16px;color:#bdbdbd;font-size:13px;white-space:pre-wrap}
+    .x::before{content:"";width:10px;height:10px;border:2px solid #f5f5f5;${verdict === "failed" ? "transform:rotate(45deg)" : "border-radius:50%;background:#f5f5f5"}}
   </style></head><body><div class="card"><div class="head">github-actions commented on this pull request</div>
   <div class="body"><h3 class="x">Retrieval gate ${verdict}</h3>
   <table><tr><th>Metric</th><th class="num">main</th><th class="num">this PR</th><th class="num">Δ</th></tr>${cells}</table>
@@ -125,8 +131,7 @@ async function main() {
   // Short README demo: ask, watch the cited answer stream, open the source passage.
   const short = await record("short", async (page) => {
     await page.goto(WEB);
-    await sleep(1000);
-    await ask(page, "How do I enable HTTP/2?", { typed: false });
+    await opening(page);
     await page.getByRole("button", { name: /Open source 1/ }).last().click();
     await page.getByLabel("Source passage").waitFor();
     await sleep(2500);
@@ -140,9 +145,9 @@ async function main() {
     await page.goto(WEB);
     await caption(page, "Gatekeeper: a RAG service over the httpx docs, running on deterministic fakes.");
     await sleep(5000);
-    await caption(page, "Ask a question. Retrieval is a tool call: dense search in Qdrant plus BM25, fused.");
+    await caption(page, "It opens with a question asked. Retrieval is a tool call: dense search in Qdrant plus BM25, fused.");
+    await opening(page);
     await sleep(2500);
-    await ask(page, "How do I enable HTTP/2?", { typed: false });
     await caption(page, "The answer streams in and cites the passage it came from as [1].");
     await sleep(4500);
     await page.getByRole("button", { name: /Open source 1/ }).last().click();
@@ -166,6 +171,9 @@ async function main() {
     await caption(page, "Recall, MRR and citation correctness dropped by more than 0.02, so the check fails.");
     await sleep(7000);
     await caption(page, "Revert the chunking change and the same check passes. No retrieval change merges unmeasured.");
+    await sleep(7000);
+    await page.goto(`${WEB}/gate`);
+    await caption(page, "The playground shows it on a real pull request: #2 failed on recall@5, then passed.");
     await sleep(7000);
     await page.goto(WEB);
     await caption(page, "make dev · make eval · make gate. Same eval with real models: set GATE_PROVIDER=openai.");

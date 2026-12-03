@@ -3,6 +3,8 @@
   <img src="assets/banner-dark.svg#gh-dark-mode-only" alt="Gatekeeper: no retrieval change merges without its effect on recall and citation correctness showing up on the pull request" width="100%">
 </p>
 
+<p align="center"><b><a href="https://rag-pr-gate-web.mr-issam-yahiaoui.workers.dev">Try it in your browser</a></b>: ask the httpx docs and get cited answers, or <a href="https://rag-pr-gate-web.mr-issam-yahiaoui.workers.dev/gate">watch the gate fail, then pass, on a pull request</a>. No install, no sign-up, no key.</p>
+
 # 🚧 Gatekeeper
 
 A RAG service where no retrieval change merges without its effect on recall and citation correctness showing up on the pull request.
@@ -16,7 +18,7 @@ A RAG service where no retrieval change merges without its effect on recall and 
 </p>
 
 Walkthrough video (83 s, captioned): [`docs/walkthrough.mp4`](docs/walkthrough.mp4). Still image: [`assets/demo.png`](assets/demo.png).
-Live demo: [rag-pr-gate-web.mr-issam-yahiaoui.workers.dev](https://rag-pr-gate-web.mr-issam-yahiaoui.workers.dev), deployed to Cloudflare by CI on each release.
+Live demo: [rag-pr-gate-web.mr-issam-yahiaoui.workers.dev](https://rag-pr-gate-web.mr-issam-yahiaoui.workers.dev), deployed to Cloudflare by CI on each release (see [the playground](#the-playground)).
 
 ## Quickstart
 
@@ -50,11 +52,11 @@ the table shows only the fake-model numbers.
 <!-- STATS:START -->
 | Metric | Value | How it was measured |
 |---|---|---|
-| Source lines | 1,629 Python, 354 TypeScript | `scc` over backend/src, web/app, web/components, web/lib, deploy/api/src |
-| Test lines | 587 Python, 68 TypeScript | `scc` over backend/tests, web/tests |
-| Tests | 71 Python, 6 web | `pytest --collect-only`, `it(` in web/tests |
-| Line coverage (Python) | 95.7% | `pytest --cov` in `make stats` |
-| Test suite wall time | 38.6 s Python, 1.6 s web | `make stats`, same machine as the benchmark |
+| Source lines | 1,726 Python, 656 TypeScript | `scc` over backend/src, web/app, web/components, web/lib, deploy/api/src |
+| Test lines | 685 Python, 158 TypeScript | `scc` over backend/tests, web/tests |
+| Tests | 82 Python, 13 web | `pytest --collect-only`, `it(` in web/tests |
+| Line coverage (Python) | 96.1% | `pytest --cov` in `make stats` |
+| Test suite wall time | 28.3 s Python, 1.8 s web | `make stats`, same machine as the benchmark |
 | Direct runtime dependencies | 14 Python, 11 web | `backend/pyproject.toml`, `web/package.json` |
 | API Docker image | 527 MB | uncompressed layer sizes from `docker history` of `rag-pr-gate-api:local` (`make image`) |
 | Recall@5 | 0.960 | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `6086fb6` |
@@ -116,6 +118,32 @@ commits restored the pool and named its default once (`DEFAULT_CANDIDATES` in
 `domain/fusion.py`), and the gate passed on the same pull request with no metric change. The
 sticky comment shows the latest result; both runs are in the pull request's checks. The gate runs
 only when the pull request's net diff touches retrieval code, the corpus or the eval set.
+
+### The playground
+
+The [live site](https://rag-pr-gate-web.mr-issam-yahiaoui.workers.dev) is the same Next.js UI and
+FastAPI service as `docker compose up`, deployed by the release workflow: the API runs in a
+Cloudflare Container, the UI on Workers.
+
+- **Ask the docs** (`/`) opens with "How do I enable HTTP/2?" already answered, offers three
+  example questions and takes your own. Retrieval is the real hand-rolled hybrid retriever; answers
+  come from the offline extractive answerer, so the demo spends no LLM tokens.
+- **The gate on a pull request** (`/gate`) shows pull request #2 failing, then passing. That page
+  is recorded, and says so: `scripts/record_gate.py` writes it from `gate eval` reports of the
+  pull request's commits, compared with the gate's own `compare`. Each lost question links to the
+  live chat.
+- Nothing you type is stored and there are no analytics. A question passed as `/#q=…` stays in
+  the browser. The public API allows 60 `/api/` requests a minute per address (then HTTP 429),
+  64 kB request bodies and 30 s per request, and has URL ingestion turned off
+  (`GATE_RATE_LIMIT_PER_MINUTE`, `GATE_MAX_BODY_BYTES`, `GATE_REQUEST_TIMEOUT_S`,
+  `GATE_INGEST_ENABLED` in [`.env.example`](.env.example)).
+- CI drives both pages with Playwright on desktop and phone viewports (`pnpm e2e` in `web/`), and
+  the post-deploy smoke test checks the live pages.
+- The UI is black and white only: dark by default, with a button that switches to light and
+  remembers the choice in your browser. A state such as "gate failed" is a shape plus a word,
+  never a colour. The stylesheet and fonts are served by the site itself, from
+  [`web/styles/ink/`](web/styles/ink) (fonts under the SIL Open Font License, see `OFL.txt` there);
+  project rules live in [`web/app/globals.css`](web/app/globals.css).
 
 Observability: `docker compose --profile obs up` adds Grafana LGTM on http://localhost:3001 with
 the [Gatekeeper dashboard](ops/grafana/dashboards/gatekeeper.json): retrieval latency, time to

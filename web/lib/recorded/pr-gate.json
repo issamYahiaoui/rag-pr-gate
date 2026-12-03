@@ -1,0 +1,119 @@
+{
+  "pull_request": {
+    "number": 2,
+    "title": "Narrow the fusion candidate pool, then restore it",
+    "url": "https://github.com/issamYahiaoui/rag-pr-gate/pull/2"
+  },
+  "recorded_on": "2026-12-02",
+  "eval": {
+    "cases": 50,
+    "k": 5,
+    "provider": "fake",
+    "retriever": "handrolled",
+    "threshold": 0.02,
+    "base_commit": "ca90bdb7c6def875c636d99bef961228c3335830"
+  },
+  "runs": [
+    {
+      "commit": "7b01fbbb8047ef77cec6caf81ee9256ec4dd0d63",
+      "summary": "Narrowed the fusion candidate pool from 20 to 15.",
+      "run_url": "https://github.com/issamYahiaoui/rag-pr-gate/actions/runs/46829969010",
+      "passed": false,
+      "metrics": [
+        {
+          "metric": "recall_at_k",
+          "label": "Recall@k",
+          "base": 0.96,
+          "head": 0.9,
+          "delta": -0.06,
+          "failed": true
+        },
+        {
+          "metric": "mrr",
+          "label": "MRR",
+          "base": 0.7923,
+          "head": 0.775,
+          "delta": -0.0173,
+          "failed": false
+        },
+        {
+          "metric": "citation_correctness",
+          "label": "Citation correctness",
+          "base": 0.64,
+          "head": 0.64,
+          "delta": 0.0,
+          "failed": false
+        },
+        {
+          "metric": "faithfulness",
+          "label": "Faithfulness",
+          "base": 1.0,
+          "head": 1.0,
+          "delta": 0.0,
+          "failed": false
+        }
+      ],
+      "changed_cases": [
+        {
+          "id": "q02",
+          "change": "lost",
+          "question": "Are response header lookups case-insensitive in httpx?",
+          "doc_id": "httpx/quickstart.md"
+        },
+        {
+          "id": "q19",
+          "change": "lost",
+          "question": "Which exception is raised if the server stalls while sending the response body?",
+          "doc_id": "httpx/advanced/timeouts.md"
+        },
+        {
+          "id": "q24",
+          "change": "lost",
+          "question": "My custom auth class needs a lock and a disk cache to fetch tokens; which methods should I implement?",
+          "doc_id": "httpx/advanced/authentication.md"
+        }
+      ]
+    },
+    {
+      "commit": "d2e60b0d3f844b0ec8bc57eb1cba90a5b98d7ab7",
+      "summary": "Restored the pool of 20 and named the default once.",
+      "run_url": "https://github.com/issamYahiaoui/rag-pr-gate/actions/runs/46830832727",
+      "passed": true,
+      "metrics": [
+        {
+          "metric": "recall_at_k",
+          "label": "Recall@k",
+          "base": 0.96,
+          "head": 0.96,
+          "delta": 0.0,
+          "failed": false
+        },
+        {
+          "metric": "mrr",
+          "label": "MRR",
+          "base": 0.7923,
+          "head": 0.7923,
+          "delta": 0.0,
+          "failed": false
+        },
+        {
+          "metric": "citation_correctness",
+          "label": "Citation correctness",
+          "base": 0.64,
+          "head": 0.64,
+          "delta": 0.0,
+          "failed": false
+        },
+        {
+          "metric": "faithfulness",
+          "label": "Faithfulness",
+          "base": 1.0,
+          "head": 1.0,
+          "delta": 0.0,
+          "failed": false
+        }
+      ],
+      "changed_cases": []
+    }
+  ]
+}

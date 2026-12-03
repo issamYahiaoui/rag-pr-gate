@@ -18,6 +18,11 @@ export class GatekeeperApi extends Container<Env> {
       GATE_PROVIDER: env.GATE_PROVIDER,
       GATE_QDRANT_URL: ":memory:",
       GATE_CORS_ORIGINS: JSON.stringify([env.WEB_ORIGIN]),
+      // Public limits: per-visitor rate keyed on the address Cloudflare reports, and no URL
+      // ingestion, so no visitor can make the server fetch an address or change the shared index.
+      GATE_CLIENT_IP_HEADER: "cf-connecting-ip",
+      GATE_RATE_LIMIT_PER_MINUTE: "60",
+      GATE_INGEST_ENABLED: "false",
     };
   }
 }
