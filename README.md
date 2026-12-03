@@ -16,7 +16,7 @@ A RAG service where no retrieval change merges without its effect on recall and 
 </p>
 
 Walkthrough video (83 s, captioned): [`docs/walkthrough.mp4`](docs/walkthrough.mp4). Still image: [`assets/demo.png`](assets/demo.png).
-Live demo: deployed to Cloudflare by CI on each release once the Cloudflare secrets are set; the URL goes in the repository's website field.
+Live demo: [rag-pr-gate-web.mr-issam-yahiaoui.workers.dev](https://rag-pr-gate-web.mr-issam-yahiaoui.workers.dev), deployed to Cloudflare by CI on each release.
 
 ## Quickstart
 
