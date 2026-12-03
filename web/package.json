@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "cf:build": "opennextjs-cloudflare build",
-    "cf:deploy": "opennextjs-cloudflare deploy"
+    "cf:deploy": "opennextjs-cloudflare deploy",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.191",
@@ -29,6 +30,7 @@
   },
   "devDependencies": {
     "@opennextjs/cloudflare": "^1.20.19",
+    "@playwright/test": "1.63.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
