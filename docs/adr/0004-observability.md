@@ -4,8 +4,8 @@ Status: accepted
 
 ## Context
 
-Standards 4.7 require OpenTelemetry with the GenAI semantic conventions from
-`open-telemetry/semantic-conventions-genai`, pinned and recorded, and they forbid hand-writing
+The service uses OpenTelemetry with the GenAI semantic conventions from
+`open-telemetry/semantic-conventions-genai`, pinned and recorded, and avoids hand-writing
 spans an SDK can produce.
 
 ## Decision
