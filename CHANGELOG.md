@@ -1,3 +1,11 @@
+## [0.3.0](https://github.com/issamYahiaoui/rag-pr-gate/compare/v0.2.1...v0.3.0) (2026-12-03)
+
+### Features
+
+* **web:** icon-only theme switch driven by the design system script ([4c8825d](https://github.com/issamYahiaoui/rag-pr-gate/commit/4c8825d0a3b13f912344e9ce1e8e7635d2254c4e))
+* **web:** put the gate, chat, source panel and 404 on one grid and spacing scale ([5a99675](https://github.com/issamYahiaoui/rag-pr-gate/commit/5a99675476101a81e9e931fe36eee7b8b63dd586))
+* **web:** shared code and data table blocks with copy and sorting ([166c69e](https://github.com/issamYahiaoui/rag-pr-gate/commit/166c69ec02f54e3c527eab051c24ce18da9a438b))
+
 ## [0.2.1](https://github.com/issamYahiaoui/rag-pr-gate/compare/v0.2.0...v0.2.1) (2026-12-03)
 
 ### Bug Fixes
