@@ -171,10 +171,9 @@ own service.
 > `e347fb5`. Each case quotes its evidence verbatim; a corpus update that removes a quote fails the
 > eval loudly rather than scoring it zero.
 
-## Roadmap
+## Contributing
 
-v1 milestones are in [`ROADMAP.md`](ROADMAP.md); what comes next is in [`BACKLOG.md`](BACKLOG.md).
-Changes are listed in [`CHANGELOG.md`](CHANGELOG.md).
+Bug reports and ideas are welcome in [issues](https://github.com/issamYahiaoui/rag-pr-gate/issues). Changes per release are in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## License
 

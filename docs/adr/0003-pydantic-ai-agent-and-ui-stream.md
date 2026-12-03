@@ -5,8 +5,8 @@ Status: accepted
 ## Context
 
 The UI needs a streamed answer in the AI SDK UI message stream (contract C3). The eval needs the
-same answers so citation correctness measures what a user actually sees. Standards forbid a
-hand-written stream encoder and hand-written spans an SDK can produce.
+same answers so citation correctness measures what a user actually sees. The project avoids
+a hand-written stream encoder and hand-written spans an SDK can produce.
 
 ## Decision
 

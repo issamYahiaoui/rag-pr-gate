@@ -4,7 +4,7 @@ Status: accepted
 
 ## Context
 
-The spec asks for the eval diff on every pull request touching retrieval, using
+The gate should post the eval diff on every pull request touching retrieval, using
 `agent-trajectory-evals`' Action when available. That Action is not published yet, and no repo
 may import another's source.
 
