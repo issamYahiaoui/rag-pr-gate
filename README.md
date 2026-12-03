@@ -3,6 +3,8 @@
   <img src="assets/banner-dark.svg#gh-dark-mode-only" alt="Gatekeeper: no retrieval change merges without its effect on recall and citation correctness showing up on the pull request" width="100%">
 </p>
 
+<p align="center"><b><a href="https://rag-pr-gate-web.mr-issam-yahiaoui.workers.dev">Try it in your browser</a></b>: ask the httpx docs and get cited answers, or <a href="https://rag-pr-gate-web.mr-issam-yahiaoui.workers.dev/gate">watch the gate fail, then pass, on a pull request</a>. No install, no sign-up, no key.</p>
+
 # 🚧 Gatekeeper
 
 A RAG service where no retrieval change merges without its effect on recall and citation correctness showing up on the pull request.
@@ -16,7 +18,7 @@ A RAG service where no retrieval change merges without its effect on recall and 
 </p>
 
 Walkthrough video (83 s, captioned): [`docs/walkthrough.mp4`](docs/walkthrough.mp4). Still image: [`assets/demo.png`](assets/demo.png).
-Live demo: [rag-pr-gate-web.mr-issam-yahiaoui.workers.dev](https://rag-pr-gate-web.mr-issam-yahiaoui.workers.dev), deployed to Cloudflare by CI on each release.
+Live demo: [rag-pr-gate-web.mr-issam-yahiaoui.workers.dev](https://rag-pr-gate-web.mr-issam-yahiaoui.workers.dev), deployed to Cloudflare by CI on each release (see [the playground](#the-playground)).
 
 ## Quickstart
 
@@ -116,6 +118,27 @@ commits restored the pool and named its default once (`DEFAULT_CANDIDATES` in
 `domain/fusion.py`), and the gate passed on the same pull request with no metric change. The
 sticky comment shows the latest result; both runs are in the pull request's checks. The gate runs
 only when the pull request's net diff touches retrieval code, the corpus or the eval set.
+
+### The playground
+
+The [live site](https://rag-pr-gate-web.mr-issam-yahiaoui.workers.dev) is the same Next.js UI and
+FastAPI service as `docker compose up`, deployed by the release workflow: the API runs in a
+Cloudflare Container, the UI on Workers.
+
+- **Ask the docs** (`/`) opens with "How do I enable HTTP/2?" already answered, offers three
+  example questions and takes your own. Retrieval is the real hand-rolled hybrid retriever; answers
+  come from the offline extractive answerer, so the demo spends no LLM tokens.
+- **The gate on a pull request** (`/gate`) shows pull request #2 failing, then passing. That page
+  is recorded, and says so: `scripts/record_gate.py` writes it from `gate eval` reports of the
+  pull request's commits, compared with the gate's own `compare`. Each lost question links to the
+  live chat.
+- Nothing you type is stored and there are no analytics. A question passed as `/#q=…` stays in
+  the browser. The public API allows 60 `/api/` requests a minute per address (then HTTP 429),
+  64 kB request bodies and 30 s per request, and has URL ingestion turned off
+  (`GATE_RATE_LIMIT_PER_MINUTE`, `GATE_MAX_BODY_BYTES`, `GATE_REQUEST_TIMEOUT_S`,
+  `GATE_INGEST_ENABLED` in [`.env.example`](.env.example)).
+- CI drives both pages with Playwright on desktop and phone viewports (`pnpm e2e` in `web/`), and
+  the post-deploy smoke test checks the live pages.
 
 Observability: `docker compose --profile obs up` adds Grafana LGTM on http://localhost:3001 with
 the [Gatekeeper dashboard](ops/grafana/dashboards/gatekeeper.json): retrieval latency, time to
