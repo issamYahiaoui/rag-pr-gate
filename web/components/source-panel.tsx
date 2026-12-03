@@ -48,7 +48,11 @@ export function SourcePanel({ passage, onClose }: { passage: Passage; onClose: (
           <X className="h-4 w-4" />
         </Button>
       </div>
-      {error ? <p className="text-sm text-red-600">{error}</p> : null}
+      {error ? (
+        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
+          {error}
+        </p>
+      ) : null}
       <pre className="flex-1 overflow-auto rounded-md bg-muted p-3 text-xs leading-5 whitespace-pre-wrap">
         {source ? source.text : passage.text}
       </pre>

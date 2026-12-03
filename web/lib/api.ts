@@ -11,6 +11,32 @@ export const API_URL = env.NEXT_PUBLIC_API_URL.replace(/\/$/, "");
 export const CHAT_URL = `${API_URL}/api/chat`;
 export const SEARCH_TOOL = "search_docs";
 
+/** Asked on page load so a visitor sees a cited answer straight away. */
+export const DEFAULT_QUESTION = "How do I enable HTTP/2?";
+export const PRESETS = [DEFAULT_QUESTION, "What is the default timeout?", "How do I use a proxy?"];
+export const MAX_QUESTION_CHARS = 500;
+
+/** The question to open with: `#q=` when it is a usable question, otherwise the default. */
+export function initialQuestion(q: unknown): string {
+  const parsed = z.string().trim().min(1).max(MAX_QUESTION_CHARS).safeParse(q);
+  return parsed.success ? parsed.data : DEFAULT_QUESTION;
+}
+
+/** A message a visitor can act on, for an error thrown while asking the API. */
+export function describeError(error: Error): string {
+  const status = z.object({ statusCode: z.number() }).safeParse(error);
+  if (status.success) {
+    const code = status.data.statusCode;
+    if (code === 429) return "Too many questions from your address. Wait a minute, then ask again.";
+    if (code === 413 || code === 422) return "The server could not accept that question. Try a shorter one.";
+    if (code === 504) return "The answer took too long. Ask again.";
+    return `The demo API answered with HTTP ${code}. Ask again in a moment.`;
+  }
+  if (error instanceof TypeError)
+    return "Could not reach the demo API. It may be waking up; ask again in a few seconds.";
+  return error.message;
+}
+
 export const passageSchema = z.object({
   n: z.number().int().positive(),
   chunk_id: z.string(),
