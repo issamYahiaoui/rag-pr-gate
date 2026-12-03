@@ -22,6 +22,103 @@
   .chip {
     border-color: var(--line-strong);
   }
+  .chip[aria-current="page"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--on-ink);
+  }
+
+  /* Page rhythm, on the spacing scale: sections 88px apart, a heading 12px above its intro, and the
+     content 24px below that. */
+  .page {
+    display: grid;
+    gap: var(--space-88);
+    align-content: start;
+    padding-block: var(--space-40) var(--space-88);
+  }
+  .section {
+    display: grid;
+    gap: var(--space-24);
+    align-content: start;
+    min-width: 0;
+  }
+  .section-head {
+    display: grid;
+    gap: var(--space-12);
+    align-content: start;
+    min-width: 0;
+  }
+  .run-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8) var(--space-24);
+  }
+
+  /* An icon button lines up with the content edge by its 20px icon, not its 44px hit area. */
+  .icon-edge {
+    margin-inline-end: -12px;
+  }
+
+  /* The chat: on wide screens it fills the window, with the conversation scrolling between the
+     intro and the question box, and the source passage beside it. On a phone it is one column and
+     the source opens over the page. */
+  .chat {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-24);
+    padding-block: var(--space-24);
+  }
+  .chat-main {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: var(--space-24);
+    min-height: 0;
+    min-width: 0;
+  }
+  .chat-log {
+    display: grid;
+    gap: var(--space-16);
+    align-content: start;
+    min-width: 0;
+  }
+  .chat-side {
+    display: none;
+    min-height: 0;
+    min-width: 0;
+  }
+  .chat-side.open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    overflow-y: auto;
+    padding: var(--space-16);
+    background: var(--page);
+  }
+  .source-title {
+    font-size: 20px;
+    line-height: 1.25;
+  }
+  .source .block pre {
+    max-height: none;
+  }
+  @media (min-width: 768px) {
+    .chat {
+      grid-template-columns: minmax(0, 1fr) 26rem;
+      height: calc(100dvh - 73px);
+    }
+    .chat-log {
+      overflow-y: auto;
+    }
+    .chat-side,
+    .chat-side.open {
+      display: block;
+      position: static;
+      padding: 0;
+      overflow-y: auto;
+    }
+  }
 
   /* A citation marker inside answer text: a small ink pill. */
   .cite {
@@ -38,13 +135,12 @@
     background: var(--ink-hover);
   }
 
-  /* The header on a phone keeps the name, the two links and the theme button on one line. */
+  /* The header on a phone keeps the name, the two links and the theme icon on one line. */
   @media (max-width: 480px) {
     .top .wrap {
       gap: 0;
     }
-    .top nav a,
-    .theme {
+    .top nav a {
       padding: 0 8px;
       font-size: 14px;
       white-space: nowrap;

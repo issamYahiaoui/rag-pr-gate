@@ -14,7 +14,7 @@ export function SiteNav({ current }: { current: (typeof LINKS)[number]["href"] }
           key={link.href}
           href={link.href}
           aria-current={link.href === current ? "page" : undefined}
-          className={`chip inline-flex items-center no-underline ${link.href === current ? "bg-ink text-on-ink" : ""}`}
+          className="chip inline-flex items-center no-underline"
         >
           {link.label}
         </Link>

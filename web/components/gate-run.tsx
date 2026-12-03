@@ -1,73 +1,76 @@
 import Link from "next/link";
 
-import { Card } from "@/components/ui/card";
+import { DataTable } from "@/components/ink/blocks";
 import { type RecordedRun, formatDelta, formatMetric } from "@/lib/recorded";
 
-/** One recorded gate run: verdict, the metric table it posted, and the cases that flipped. */
+/** One recorded gate run as a page section: verdict, the metric table it posted, the cases that flipped. */
 export function GateRun({ run, step }: { run: RecordedRun; step: number }) {
   const verdict = run.passed ? "passed" : "failed";
+  const commit = run.commit.slice(0, 7);
+  const failing = run.metrics.filter((m) => m.failed).map((m) => m.label);
   return (
-    <Card className="space-y-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className={`state ${run.passed ? "ok" : "fail"} text-xl`}>
+    <section className="section" aria-labelledby={`run-${step}`}>
+      <div className="section-head">
+        <h2 id={`run-${step}`}>
           Step {step}: gate {verdict}
         </h2>
-        <a className="meta underline" href={run.run_url}>
-          Actions run · commit {run.commit.slice(0, 7)}
-        </a>
+        <p className="muted">{run.summary}</p>
       </div>
-      <p className="text-sm">{run.summary}</p>
-      <div className="scroll">
-        <table>
-          <caption className="sr">Gate metrics, main against the pull request</caption>
-          <thead>
-            <tr>
-              <th>Metric</th>
-              <th className="num">main</th>
-              <th className="num">this PR</th>
-              <th className="num">Δ</th>
-            </tr>
-          </thead>
-          <tbody>
-            {run.metrics.map((m) => (
-              <tr key={m.metric}>
-                <td>
-                  {m.label}
-                  {m.failed ? (
-                    <span className="state fail mt-1 flex text-xs">beyond the threshold</span>
-                  ) : null}
-                </td>
-                <td className="num font-mono">{formatMetric(m.base)}</td>
-                <td className="num font-mono">{formatMetric(m.head)}</td>
-                <td className={`num font-mono ${m.failed ? "font-semibold" : ""}`}>{formatDelta(m.delta)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="stack">
+        <p className="run-meta">
+          <span className={`state ${run.passed ? "ok" : "fail"}`}>
+            {`Check ${verdict}${failing.length > 0 ? `: ${failing.join(", ")} fell beyond the threshold` : ""}`}
+          </span>
+          <a className="meta" href={run.run_url}>
+            Actions run for commit <code>{commit}</code>
+          </a>
+        </p>
+        <DataTable
+          title={`gate compare · main against ${commit}`}
+          caption="Gate metrics, main against the pull request"
+          columns={[
+            { label: "Metric" },
+            { label: "main", numeric: true },
+            { label: "PR", numeric: true },
+            { label: "Δ", numeric: true },
+          ]}
+          rows={run.metrics.map((m) => ({
+            key: m.metric,
+            values: [m.label, String(m.base ?? ""), String(m.head), String(m.delta ?? "")],
+            cells: [
+              m.label,
+              formatMetric(m.base),
+              formatMetric(m.head),
+              m.failed ? <strong key="delta">{formatDelta(m.delta)}</strong> : formatDelta(m.delta),
+            ],
+          }))}
+        />
+        {run.changed_cases.length > 0 ? (
+          <DataTable
+            title={`${run.changed_cases.length} ${run.changed_cases.length === 1 ? "question" : "questions"} whose evidence ${
+              run.changed_cases.every((c) => c.change === "lost") ? "fell out of" : "moved in or out of"
+            } the top results`}
+            caption="Eval cases whose evidence passage changed rank"
+            columns={[{ label: "Case" }, { label: "Change" }, { label: "Question" }]}
+            rows={run.changed_cases.map((c) => ({
+              key: c.id,
+              values: [c.id, c.change, c.question],
+              cells: [
+                <code key="id">{c.id}</code>,
+                c.change,
+                <span key="question" className="grid gap-1">
+                  {c.question}
+                  <Link className="meta" href={`/#q=${encodeURIComponent(c.question)}`}>
+                    Ask it live
+                  </Link>
+                </span>,
+              ],
+            }))}
+          />
+        ) : (
+          <p className="muted">No question changed its result.</p>
+        )}
       </div>
-      {run.changed_cases.length > 0 ? (
-        <div className="space-y-2 text-sm">
-          <p className="muted">
-            Questions whose evidence passage{" "}
-            {run.changed_cases.every((c) => c.change === "lost") ? "fell out of" : "moved in or out of"} the
-            top results:
-          </p>
-          <ul className="space-y-1">
-            {run.changed_cases.map((c) => (
-              <li key={c.id} className="flex flex-wrap items-baseline gap-x-2">
-                <span>
-                  <code>{c.id}</code> {c.change}: {c.question}
-                </span>
-                <Link className="meta underline" href={`/#q=${encodeURIComponent(c.question)}`}>
-                  Ask it live
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : (
-        <p className="muted text-sm">No question changed its result.</p>
-      )}
-    </Card>
+    </section>
   );
 }

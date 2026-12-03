@@ -12,6 +12,8 @@ const config = [
       "next-env.d.ts",
       "playwright-report/**",
       "test-results/**",
+      // The shared design system script, kept exactly as downloaded.
+      "public/ink/**",
     ],
   },
 ];

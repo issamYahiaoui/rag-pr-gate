@@ -7,7 +7,7 @@
   "docker_image": "527 MB",
   "loc_source": {
     "Python": 1726,
-    "TypeScript": 656
+    "TypeScript": 832
   },
   "loc_tests": {
     "Python": 685,
