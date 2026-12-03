@@ -67,7 +67,8 @@ jobs:
         working-directory: deploy/api
         run: |
           pnpm install --frozen-lockfile
-          pnpm exec wrangler deploy
+          # One step: the single demo instance is replaced at once instead of in percentage steps.
+          pnpm exec wrangler deploy --containers-rollout=immediate
       - name: Deploy the web UI to Cloudflare Workers (OpenNext)
         if: steps.secrets.outputs.present == 'true'
         working-directory: web

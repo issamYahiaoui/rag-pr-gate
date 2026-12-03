@@ -12,6 +12,21 @@ expect() { # name, needle, curl args...
   echo "ok   $name"
 }
 
+# Ingestion is off only in the deployed configuration, so a 403 also shows the new container
+# version is serving. A warm instance of the previous version can answer for a while after a
+# deploy, so wait for the rollout (up to SMOKE_ROLLOUT_WAIT_S seconds) before checking the rest.
+ingest_status() {
+  curl -s -o /dev/null -w '%{http_code}' --max-time 30 -X POST "$api/api/ingest" \
+    -H 'content-type: application/json' -d '{"url":"https://example.com/"}' || true
+}
+deadline=$((SECONDS + ${SMOKE_ROLLOUT_WAIT_S:-600}))
+until [ "$(ingest_status)" = 403 ]; do
+  if [ "$SECONDS" -ge "$deadline" ]; then
+    echo "FAIL ingest-off: HTTP $(ingest_status), expected 403 after waiting for the rollout"; exit 1
+  fi
+  echo "wait ingest-off: the previous API version is still serving"; sleep 15
+done
+echo "ok   ingest-off"
 expect health '"status":"ok"' "$api/health"
 expect retrieve '"chunk_id"' -X POST "$api/api/retrieve" -H 'content-type: application/json' \
   -d '{"query":"default timeout","k":3}'
@@ -19,8 +34,4 @@ expect chat-citation '[1]' -N -X POST "$api/api/chat" -H 'content-type: applicat
   -d '{"trigger":"submit-message","id":"smoke","messages":[{"id":"m1","role":"user","parts":[{"type":"text","text":"How do I enable HTTP/2?"}]}]}'
 expect playground 'What is the default timeout?' "$web"
 expect gate-view 'Recorded, not live.' "$web/gate"
-status="$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 -X POST "$api/api/ingest" \
-  -H 'content-type: application/json' -d '{"url":"https://example.com/"}')"
-[ "$status" = 403 ] || { echo "FAIL ingest-off: HTTP $status, expected 403"; exit 1; }
-echo "ok   ingest-off"
 echo "smoke test passed: $api $web"
