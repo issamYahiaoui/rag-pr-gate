@@ -1,4 +1,4 @@
-.PHONY: dev test lint typecheck eval gate bench image stats stats-check demo up obs
+.PHONY: dev test lint typecheck eval gate bench image stats stats-check demo ink up obs
 
 UV := uv run --project backend
 
@@ -38,6 +38,9 @@ stats-check: ## fail if the README table does not match the committed numbers
 
 demo: ## regenerate the README demo and the walkthrough video
 	cd demo && pnpm install && pnpm record
+
+ink: ## download the shared design system (ink.css, ink.js, fonts) into web/
+	./scripts/sync_ink.sh
 
 up:
 	docker compose up --build
