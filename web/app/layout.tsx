@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import type { ReactNode } from "react";
 
 import { SiteHeader } from "@/components/site-header";
-import { THEME_SCRIPT } from "@/components/theme-toggle";
+import { THEME_SCRIPT } from "@/lib/theme";
 
 import "./globals.css";
 
@@ -26,6 +27,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </a>
         <SiteHeader />
         {children}
+        {/* After hydration, so the script's changes to the theme button never race React. */}
+        <Script src="/ink/ink.js" strategy="afterInteractive" />
       </body>
     </html>
   );
