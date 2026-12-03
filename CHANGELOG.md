@@ -1,3 +1,9 @@
+## [0.2.1](https://github.com/issamYahiaoui/rag-pr-gate/compare/v0.2.0...v0.2.1) (2026-12-03)
+
+### Bug Fixes
+
+* **deploy:** roll the API container out in one step and wait for it in the smoke test ([c5d2427](https://github.com/issamYahiaoui/rag-pr-gate/commit/c5d2427e37b5e610835f73add1d3b5f093b1394e))
+
 ## [0.2.0](https://github.com/issamYahiaoui/rag-pr-gate/compare/v0.1.2...v0.2.0) (2026-12-03)
 
 ### Features
