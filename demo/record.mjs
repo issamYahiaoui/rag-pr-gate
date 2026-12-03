@@ -55,6 +55,12 @@ async function typeSlowly(page, text) {
   await page.keyboard.type(text, { delay: 45 });
 }
 
+// The page asks "How do I enable HTTP/2?" on load; wait for its cited answer.
+async function opening(page) {
+  await page.getByRole("button", { name: /Open source 1/ }).first().waitFor();
+  await sleep(1200);
+}
+
 async function ask(page, question, { typed = true } = {}) {
   if (typed) {
     await typeSlowly(page, question);
@@ -125,8 +131,7 @@ async function main() {
   // Short README demo: ask, watch the cited answer stream, open the source passage.
   const short = await record("short", async (page) => {
     await page.goto(WEB);
-    await sleep(1000);
-    await ask(page, "How do I enable HTTP/2?", { typed: false });
+    await opening(page);
     await page.getByRole("button", { name: /Open source 1/ }).last().click();
     await page.getByLabel("Source passage").waitFor();
     await sleep(2500);
@@ -140,9 +145,9 @@ async function main() {
     await page.goto(WEB);
     await caption(page, "Gatekeeper: a RAG service over the httpx docs, running on deterministic fakes.");
     await sleep(5000);
-    await caption(page, "Ask a question. Retrieval is a tool call: dense search in Qdrant plus BM25, fused.");
+    await caption(page, "It opens with a question asked. Retrieval is a tool call: dense search in Qdrant plus BM25, fused.");
+    await opening(page);
     await sleep(2500);
-    await ask(page, "How do I enable HTTP/2?", { typed: false });
     await caption(page, "The answer streams in and cites the passage it came from as [1].");
     await sleep(4500);
     await page.getByRole("button", { name: /Open source 1/ }).last().click();
@@ -166,6 +171,9 @@ async function main() {
     await caption(page, "Recall, MRR and citation correctness dropped by more than 0.02, so the check fails.");
     await sleep(7000);
     await caption(page, "Revert the chunking change and the same check passes. No retrieval change merges unmeasured.");
+    await sleep(7000);
+    await page.goto(`${WEB}/gate`);
+    await caption(page, "The playground shows it on a real pull request: #2 failed on recall@5, then passed.");
     await sleep(7000);
     await page.goto(WEB);
     await caption(page, "make dev · make eval · make gate. Same eval with real models: set GATE_PROVIDER=openai.");
