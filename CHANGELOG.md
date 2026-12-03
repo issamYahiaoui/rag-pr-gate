@@ -1,3 +1,13 @@
+## [0.2.0](https://github.com/issamYahiaoui/rag-pr-gate/compare/v0.1.2...v0.2.0) (2026-12-03)
+
+### Features
+
+* **api:** rate-limit, size-cap and time-cap public requests ([aac190b](https://github.com/issamYahiaoui/rag-pr-gate/commit/aac190b920c59b6fb677584d37c775234cade819))
+* **web:** one header on every page, a remembered light theme switch and a styled 404 ([dec044b](https://github.com/issamYahiaoui/rag-pr-gate/commit/dec044be646e9ece0a54da6246986cc36fd00cf7))
+* **web:** open the chat with a cited answer already on screen ([7277ab7](https://github.com/issamYahiaoui/rag-pr-gate/commit/7277ab765e7167f836bafdd80cc143931e48332e))
+* **web:** serve the black and white stylesheet and fonts from the site itself ([35e178f](https://github.com/issamYahiaoui/rag-pr-gate/commit/35e178f2b5684a32193baa32b407c3ac85a82e71))
+* **web:** show the gate failing, then passing, on pull request [#2](https://github.com/issamYahiaoui/rag-pr-gate/issues/2) ([183c648](https://github.com/issamYahiaoui/rag-pr-gate/commit/183c648d0e8391c5fd6f06b14779a24cdb761c4d))
+
 ## [0.1.2](https://github.com/issamYahiaoui/rag-pr-gate/compare/v0.1.1...v0.1.2) (2026-12-03)
 
 ### Performance Improvements

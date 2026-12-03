@@ -1,6 +1,6 @@
 [project]
 name = "rag-pr-gate"
-version = "0.1.2"
+version = "0.2.0"
 description = "A RAG service where no retrieval change merges without its effect on recall and citation correctness showing up on the pull request."
 readme = "README.md"
 license = "MIT"
