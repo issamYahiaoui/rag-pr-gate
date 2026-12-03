@@ -52,11 +52,11 @@ the table shows only the fake-model numbers.
 <!-- STATS:START -->
 | Metric | Value | How it was measured |
 |---|---|---|
-| Source lines | 1,629 Python, 354 TypeScript | `scc` over backend/src, web/app, web/components, web/lib, deploy/api/src |
-| Test lines | 587 Python, 68 TypeScript | `scc` over backend/tests, web/tests |
-| Tests | 71 Python, 6 web | `pytest --collect-only`, `it(` in web/tests |
-| Line coverage (Python) | 95.7% | `pytest --cov` in `make stats` |
-| Test suite wall time | 38.6 s Python, 1.6 s web | `make stats`, same machine as the benchmark |
+| Source lines | 1,726 Python, 656 TypeScript | `scc` over backend/src, web/app, web/components, web/lib, deploy/api/src |
+| Test lines | 685 Python, 158 TypeScript | `scc` over backend/tests, web/tests |
+| Tests | 82 Python, 13 web | `pytest --collect-only`, `it(` in web/tests |
+| Line coverage (Python) | 96.1% | `pytest --cov` in `make stats` |
+| Test suite wall time | 28.3 s Python, 1.8 s web | `make stats`, same machine as the benchmark |
 | Direct runtime dependencies | 14 Python, 11 web | `backend/pyproject.toml`, `web/package.json` |
 | API Docker image | 527 MB | uncompressed layer sizes from `docker history` of `rag-pr-gate-api:local` (`make image`) |
 | Recall@5 | 0.960 | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `6086fb6` |
@@ -139,6 +139,11 @@ Cloudflare Container, the UI on Workers.
   `GATE_INGEST_ENABLED` in [`.env.example`](.env.example)).
 - CI drives both pages with Playwright on desktop and phone viewports (`pnpm e2e` in `web/`), and
   the post-deploy smoke test checks the live pages.
+- The UI is black and white only: dark by default, with a button that switches to light and
+  remembers the choice in your browser. A state such as "gate failed" is a shape plus a word,
+  never a colour. The stylesheet and fonts are served by the site itself, from
+  [`web/styles/ink/`](web/styles/ink) (fonts under the SIL Open Font License, see `OFL.txt` there);
+  project rules live in [`web/app/globals.css`](web/app/globals.css).
 
 Observability: `docker compose --profile obs up` adds Grafana LGTM on http://localhost:3001 with
 the [Gatekeeper dashboard](ops/grafana/dashboards/gatekeeper.json): retrieval latency, time to
