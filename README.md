@@ -51,12 +51,12 @@ the table shows only the fake-model numbers.
 | Metric | Value | How it was measured |
 |---|---|---|
 | Source lines | 1,629 Python, 354 TypeScript | `scc` over backend/src, web/app, web/components, web/lib, deploy/api/src |
-| Test lines | 556 Python, 68 TypeScript | `scc` over backend/tests, web/tests |
-| Tests | 67 Python, 6 web | `pytest --collect-only`, `it(` in web/tests |
+| Test lines | 587 Python, 68 TypeScript | `scc` over backend/tests, web/tests |
+| Tests | 71 Python, 6 web | `pytest --collect-only`, `it(` in web/tests |
 | Line coverage (Python) | 95.7% | `pytest --cov` in `make stats` |
-| Test suite wall time | 25.3 s Python, 1.3 s web | `make stats`, same machine as the benchmark |
+| Test suite wall time | 38.6 s Python, 1.6 s web | `make stats`, same machine as the benchmark |
 | Direct runtime dependencies | 14 Python, 11 web | `backend/pyproject.toml`, `web/package.json` |
-| API Docker image | 1.21 GB | `docker image inspect` after building `backend/Dockerfile` |
+| API Docker image | 527 MB | uncompressed layer sizes from `docker history` of `rag-pr-gate-api:local` (`make image`) |
 | Recall@5 | 0.960 | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `6086fb6` |
 | MRR | 0.792 | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `6086fb6` |
 | Citation correctness | 0.640 | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `6086fb6` |
@@ -137,6 +137,11 @@ first token, LLM call duration, tokens, chat errors, and eval scores over time f
   payloads on restart. It will not scale to millions of chunks.
 - **Local gate script instead of a shared Action** ([ADR 5](docs/adr/0005-gate-and-releases.md)),
   with the same output shape, until `agent-trajectory-evals` publishes its Action.
+- **A two-stage API image.** uv resolves the virtualenv in a builder stage with its download
+  cache in a BuildKit cache mount; the runtime stage copies only the virtualenv. That took the
+  image from 880 MB to 527 MB. Most of what is left is LlamaIndex's transitive dependencies
+  (numpy, SQLAlchemy, NLTK data, networkx). CI fails a pull request that pushes the image
+  over 600 MB (`scripts/image_size.py`).
 - **Telemetry pinned to GenAI semconv v0.1.0** ([ADR 4](docs/adr/0004-observability.md)).
 
 ## Comparison

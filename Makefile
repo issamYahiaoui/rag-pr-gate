@@ -1,4 +1,4 @@
-.PHONY: dev test lint typecheck eval gate bench stats stats-check demo up obs
+.PHONY: dev test lint typecheck eval gate bench image stats stats-check demo up obs
 
 UV := uv run --project backend
 
@@ -26,6 +26,9 @@ gate: eval ## compare reports/head.json with reports/base.json
 bench: ## retrieval latency, eval duration; raw JSON in bench/results/
 	$(UV) gate bench --out bench/results/retrieval.json
 	$(UV) gate eval --out bench/results/eval.json
+
+image: ## build the API image that `make stats` measures
+	docker build -f backend/Dockerfile -t rag-pr-gate-api:local .
 
 stats: ## regenerate stats/stats.json and the README table
 	$(UV) python scripts/stats.py --write

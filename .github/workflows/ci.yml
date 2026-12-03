@@ -59,6 +59,8 @@ jobs:
         with: { context: ., file: backend/Dockerfile, push: false, tags: "rag-pr-gate-api:ci", load: true }
       - uses: docker/build-push-action@v7
         with: { context: web, push: false, tags: "rag-pr-gate-web:ci" }
+      - name: API image stays under 600 MB
+        run: python3 scripts/image_size.py rag-pr-gate-api:ci --max-mb 600
       - name: Smoke test the API image
         run: |
           docker run -d --name api -p 8000:8000 rag-pr-gate-api:ci
