@@ -50,6 +50,23 @@ jobs:
       - run: pnpm build
         env: { NEXT_TELEMETRY_DISABLED: "1" }
 
+  playground:
+    # The built UI against the real API on the offline fakes, in Chromium (desktop and phone).
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: pnpm, cache-dependency-path: web/pnpm-lock.yaml }
+      - run: cd ../backend && uv sync --frozen
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+        env: { NEXT_TELEMETRY_DISABLED: "1" }
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm e2e --trace off
+
   docker:
     runs-on: ubuntu-latest
     steps:
