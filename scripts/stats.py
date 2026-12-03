@@ -187,6 +187,8 @@ def main() -> int:
     expected = splice(README.read_text(), render(stats))
     if stale or expected != README.read_text():
         print(f"README numbers are out of date (changed: {stale or 'table'}). Run `make stats`.")
+        for key in stale:  # as CI annotations, so the values show without scc installed
+            print(f"::error title=stats {key}::{json.dumps(stats[key], sort_keys=True)}")
         return 1
     print("README numbers match")
     return 0
