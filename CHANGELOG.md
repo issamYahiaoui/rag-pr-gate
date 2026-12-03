@@ -1,3 +1,9 @@
+## [0.1.2](https://github.com/issamYahiaoui/rag-pr-gate/compare/v0.1.1...v0.1.2) (2026-12-03)
+
+### Performance Improvements
+
+* **docker:** build the API image in two stages without the uv cache ([bb747c0](https://github.com/issamYahiaoui/rag-pr-gate/commit/bb747c0d2ce0ccc1d66a6acd39c6d95569e4ea14))
+
 ## [0.1.1](https://github.com/issamYahiaoui/rag-pr-gate/compare/v0.1.0...v0.1.1) (2026-12-02)
 
 ### Bug Fixes
