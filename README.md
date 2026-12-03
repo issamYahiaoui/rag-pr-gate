@@ -139,11 +139,14 @@ Cloudflare Container, the UI on Workers.
   `GATE_INGEST_ENABLED` in [`.env.example`](.env.example)).
 - CI drives both pages with Playwright on desktop and phone viewports (`pnpm e2e` in `web/`), and
   the post-deploy smoke test checks the live pages.
-- The UI is black and white only: dark by default, with a button that switches to light and
+- The UI is black and white only: dark by default, with a sun icon that switches to light and
   remembers the choice in your browser. A state such as "gate failed" is a shape plus a word,
-  never a colour. The stylesheet and fonts are served by the site itself, from
-  [`web/styles/ink/`](web/styles/ink) (fonts under the SIL Open Font License, see `OFL.txt` there);
-  project rules live in [`web/app/globals.css`](web/app/globals.css).
+  never a colour. Code, tables and source passages sit in titled blocks with a copy control;
+  table columns sort by their header. The stylesheet, script and fonts are served by the site
+  itself, from [`web/styles/ink/`](web/styles/ink) and [`web/public/ink/`](web/public/ink) (fonts
+  under the SIL Open Font License, see `OFL.txt`), and are refreshed unchanged with `make ink`;
+  project rules live in [`web/app/globals.css`](web/app/globals.css). Spacing comes from one
+  scale, and the e2e suite checks the page edges and section rhythm in a browser.
 
 Observability: `docker compose --profile obs up` adds Grafana LGTM on http://localhost:3001 with
 the [Gatekeeper dashboard](ops/grafana/dashboards/gatekeeper.json): retrieval latency, time to
