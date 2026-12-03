@@ -52,7 +52,7 @@ the table shows only the fake-model numbers.
 <!-- STATS:START -->
 | Metric | Value | How it was measured |
 |---|---|---|
-| Source lines | 1,726 Python, 656 TypeScript | `scc` over backend/src, web/app, web/components, web/lib, deploy/api/src |
+| Source lines | 1,726 Python, 832 TypeScript | `scc` over backend/src, web/app, web/components, web/lib, deploy/api/src |
 | Test lines | 685 Python, 158 TypeScript | `scc` over backend/tests, web/tests |
 | Tests | 82 Python, 13 web | `pytest --collect-only`, `it(` in web/tests |
 | Line coverage (Python) | 96.1% | `pytest --cov` in `make stats` |
