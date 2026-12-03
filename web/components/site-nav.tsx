@@ -5,30 +5,20 @@ const LINKS = [
   { href: "/gate", label: "The gate on a pull request" },
 ] as const;
 
-/** The two views of the playground. */
+/** The two views of the playground, as pills; the current one is filled. */
 export function SiteNav({ current }: { current: (typeof LINKS)[number]["href"] }) {
   return (
-    <nav aria-label="Playground" className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+    <nav aria-label="Playground" className="chips">
       {LINKS.map((link) => (
         <Link
           key={link.href}
           href={link.href}
           aria-current={link.href === current ? "page" : undefined}
-          className={
-            link.href === current
-              ? "font-medium underline decoration-accent decoration-2 underline-offset-4"
-              : "text-muted-foreground hover:text-foreground"
-          }
+          className={`chip inline-flex items-center no-underline ${link.href === current ? "bg-ink text-on-ink" : ""}`}
         >
           {link.label}
         </Link>
       ))}
-      <a
-        href="https://github.com/issamYahiaoui/rag-pr-gate"
-        className="text-muted-foreground hover:text-foreground"
-      >
-        Source on GitHub
-      </a>
     </nav>
   );
 }
