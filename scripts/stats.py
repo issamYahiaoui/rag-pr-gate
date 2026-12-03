@@ -77,10 +77,12 @@ def measured(previous: dict[str, object]) -> dict[str, object]:
     started = time.perf_counter()
     run(["pnpm", "test"], cwd=ROOT / "web")
     web_wall = time.perf_counter() - started
+    # Imported here: `python scripts/stats.py` puts scripts/ on the path, the unit tests do not.
+    from image_size import human, image_bytes  # noqa: PLC0415
+
     image = previous.get("docker_image")
     try:
-        size = run(["docker", "image", "inspect", "rag-pr-gate-api:local", "--format", "{{.Size}}"]).strip()
-        image = f"{int(size) / 1e9:.2f} GB"
+        image = human(image_bytes("rag-pr-gate-api:local"))
     except (OSError, subprocess.CalledProcessError):
         pass
     return {
@@ -135,7 +137,7 @@ def render(stats: dict[str, object]) -> str:
         ("Line coverage (Python)", f"{stats['coverage_python']}%", "`pytest --cov` in `make stats`"),
         ("Test suite wall time", f"{stats['wall_python_s']} s Python, {stats['wall_web_s']} s web", "`make stats`, same machine as the benchmark"),
         ("Direct runtime dependencies", f"{deps['python']} Python, {deps['web']} web", "`backend/pyproject.toml`, `web/package.json`"),
-        ("API Docker image", str(stats["docker_image"]), "`docker image inspect` after building `backend/Dockerfile`"),
+        ("API Docker image", str(stats["docker_image"]), "uncompressed layer sizes from `docker history` of `rag-pr-gate-api:local` (`make image`)"),
         ("Recall@5", f"{m['recall_at_k']:.3f}", how_eval),
         ("MRR", f"{m['mrr']:.3f}", how_eval),
         ("Citation correctness", f"{m['citation_correctness']:.3f}", how_eval),
