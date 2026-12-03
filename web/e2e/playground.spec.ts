@@ -30,11 +30,41 @@ test("shows the recorded gate failing, then passing, and asks a lost question li
 });
 
 test("fits the screen without sideways scrolling", async ({ page }) => {
-  for (const path of ["/", "/gate"]) {
+  for (const path of ["/", "/gate", "/no-such-page"]) {
     await page.goto(path);
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow, path).toBeLessThanOrEqual(0);
   }
+  await page.goto("/gate");
+  for (const table of await page.locator(".scroll").all()) {
+    const hidden = await table.evaluate((el) => el.scrollWidth - el.clientWidth);
+    expect(hidden, "gate table").toBeLessThanOrEqual(0);
+  }
+});
+
+test("is dark by default, and the theme button switches to light and remembers it", async ({ page }) => {
+  await page.goto("/gate");
+  const html = page.locator("html");
+  await expect(html).not.toHaveAttribute("data-theme", "light");
+  const toggle = page.getByRole("button", { name: "Light theme" });
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await toggle.click();
+  await expect(html).toHaveAttribute("data-theme", "light");
+  await page.goto("/");
+  await expect(html).toHaveAttribute("data-theme", "light");
+  await expect(page.getByRole("button", { name: "Light theme" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("every page has the same header, and unknown paths get a styled 404", async ({ page }) => {
+  for (const path of ["/", "/gate", "/no-such-page"]) {
+    await page.goto(path);
+    const header = page.getByRole("banner");
+    await expect(header.getByRole("link", { name: "Gatekeeper" })).toBeVisible();
+    await expect(header.getByRole("link", { name: "GitHub" })).toBeVisible();
+    await expect(header.getByRole("link", { name: "All projects" })).toBeVisible();
+    await expect(header.getByRole("button", { name: "Light theme" })).toBeVisible();
+  }
+  await expect(page.getByRole("heading", { name: "Nothing here." })).toBeVisible();
 });
