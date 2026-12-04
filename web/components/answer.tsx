@@ -1,7 +1,7 @@
 import type { Passage } from "@/lib/api";
 import { splitCitations } from "@/lib/api";
 
-/** Answer text with each `[n]` rendered as a button that opens passage n. */
+/** Answer text with `code` spans, and each `[n]` as a button that opens passage n. */
 export function AnswerText({
   text,
   passages,
@@ -12,9 +12,10 @@ export function AnswerText({
   onCite: (passage: Passage) => void;
 }) {
   return (
-    <p className="leading-7 whitespace-pre-wrap">
+    <p className="answer leading-7 whitespace-pre-wrap">
       {splitCitations(text).map((segment, i) => {
         if (segment.kind === "text") return <span key={i}>{segment.text}</span>;
+        if (segment.kind === "code") return <code key={i}>{segment.text}</code>;
         const passage = passages.find((p) => p.n === segment.n);
         if (!passage) return <span key={i}>[{segment.n}]</span>;
         return (

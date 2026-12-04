@@ -18,4 +18,12 @@ describe("AnswerText", () => {
     expect(onCite).toHaveBeenCalledWith(passage);
     expect(screen.getByText("[9]")).toBeTruthy();
   });
+
+  it("renders backtick spans as inline code", () => {
+    const { container } = render(
+      <AnswerText text="Use `httpx.AsyncClient(http2=True)` [1]" passages={[]} onCite={vi.fn()} />,
+    );
+    expect(container.querySelector("code")?.textContent).toBe("httpx.AsyncClient(http2=True)");
+    expect(container.textContent).not.toContain("`");
+  });
 });

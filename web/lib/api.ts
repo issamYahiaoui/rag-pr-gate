@@ -69,16 +69,18 @@ export async function fetchPassage(chunkId: string, init?: RequestInit): Promise
   return sourcePassageSchema.parse(await response.json());
 }
 
-export type Segment = { kind: "text"; text: string } | { kind: "cite"; n: number };
+export type Segment =
+  { kind: "text"; text: string } | { kind: "code"; text: string } | { kind: "cite"; n: number };
 
-/** Splits answer text into plain runs and `[n]` citation markers. */
+/** Splits answer text into plain runs, `code` spans and `[n]` citation markers. */
 export function splitCitations(text: string): Segment[] {
   const segments: Segment[] = [];
   let last = 0;
-  for (const match of text.matchAll(/\[(\d+)\]/g)) {
+  for (const match of text.matchAll(/`([^`\n]+)`|\[(\d+)\]/g)) {
     const index = match.index;
     if (index > last) segments.push({ kind: "text", text: text.slice(last, index) });
-    segments.push({ kind: "cite", n: Number(match[1]) });
+    if (match[1] !== undefined) segments.push({ kind: "code", text: match[1] });
+    else segments.push({ kind: "cite", n: Number(match[2]) });
     last = index + match[0].length;
   }
   if (last < text.length) segments.push({ kind: "text", text: text.slice(last) });
