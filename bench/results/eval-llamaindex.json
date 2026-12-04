@@ -5,10 +5,10 @@
   "metrics": {
     "recall_at_k": 0.94,
     "mrr": 0.7973,
-    "citation_correctness": 0.6,
+    "citation_correctness": 0.66,
     "faithfulness": 1.0
   },
-  "duration_s": 0.713,
+  "duration_s": 0.94,
   "cases": [
     {
       "case_id": "q01",
@@ -31,7 +31,7 @@
       "case_id": "q02",
       "recall_at_k": 1.0,
       "reciprocal_rank": 0.3333333333333333,
-      "citation_correctness": 0.0,
+      "citation_correctness": 1.0,
       "faithfulness": 1.0,
       "retrieved": [
         "httpx/advanced/text-encodings.md#0",
@@ -41,7 +41,7 @@
         "httpx/advanced/clients.md#4"
       ],
       "cited": [
-        "httpx/advanced/text-encodings.md#0"
+        "httpx/quickstart.md#13"
       ]
     },
     {
@@ -99,7 +99,7 @@
       "case_id": "q06",
       "recall_at_k": 1.0,
       "reciprocal_rank": 1.0,
-      "citation_correctness": 1.0,
+      "citation_correctness": 0.0,
       "faithfulness": 1.0,
       "retrieved": [
         "httpx/quickstart.md#17",
@@ -109,7 +109,7 @@
         "httpx/advanced/text-encodings.md#0"
       ],
       "cited": [
-        "httpx/quickstart.md#17"
+        "httpx/compatibility.md#1"
       ]
     },
     {
@@ -133,7 +133,7 @@
       "case_id": "q08",
       "recall_at_k": 1.0,
       "reciprocal_rank": 0.3333333333333333,
-      "citation_correctness": 0.0,
+      "citation_correctness": 1.0,
       "faithfulness": 1.0,
       "retrieved": [
         "httpx/quickstart.md#11",
@@ -143,7 +143,7 @@
         "httpx/exceptions.md#0"
       ],
       "cited": [
-        "httpx/quickstart.md#11"
+        "httpx/quickstart.md#20"
       ]
     },
     {
@@ -201,7 +201,7 @@
       "case_id": "q12",
       "recall_at_k": 1.0,
       "reciprocal_rank": 0.5,
-      "citation_correctness": 0.0,
+      "citation_correctness": 1.0,
       "faithfulness": 1.0,
       "retrieved": [
         "httpx/async.md#3",
@@ -211,7 +211,7 @@
         "httpx/advanced/clients.md#5"
       ],
       "cited": [
-        "httpx/async.md#3"
+        "httpx/advanced/clients.md#8"
       ]
     },
     {
@@ -269,7 +269,7 @@
       "case_id": "q16",
       "recall_at_k": 1.0,
       "reciprocal_rank": 1.0,
-      "citation_correctness": 1.0,
+      "citation_correctness": 0.0,
       "faithfulness": 1.0,
       "retrieved": [
         "httpx/async.md#7",
@@ -279,7 +279,7 @@
         "httpx/async.md#4"
       ],
       "cited": [
-        "httpx/async.md#7"
+        "httpx/async.md#0"
       ]
     },
     {
@@ -303,7 +303,7 @@
       "case_id": "q18",
       "recall_at_k": 1.0,
       "reciprocal_rank": 0.3333333333333333,
-      "citation_correctness": 0.0,
+      "citation_correctness": 1.0,
       "faithfulness": 1.0,
       "retrieved": [
         "httpx/advanced/timeouts.md#4",
@@ -313,7 +313,7 @@
         "httpx/compatibility.md#11"
       ],
       "cited": [
-        "httpx/advanced/timeouts.md#4"
+        "httpx/advanced/timeouts.md#3"
       ]
     },
     {
@@ -415,7 +415,7 @@
         "httpx/advanced/authentication.md#9"
       ],
       "cited": [
-        "httpx/advanced/authentication.md#5"
+        "httpx/advanced/authentication.md#6"
       ]
     },
     {
@@ -456,7 +456,7 @@
       "case_id": "q27",
       "recall_at_k": 1.0,
       "reciprocal_rank": 1.0,
-      "citation_correctness": 0.0,
+      "citation_correctness": 1.0,
       "faithfulness": 1.0,
       "retrieved": [
         "httpx/advanced/ssl.md#4",
@@ -466,7 +466,7 @@
         "httpx/advanced/ssl.md#0"
       ],
       "cited": [
-        "httpx/advanced/ssl.md#6"
+        "httpx/advanced/ssl.md#4"
       ]
     },
     {
@@ -524,7 +524,7 @@
       "case_id": "q31",
       "recall_at_k": 1.0,
       "reciprocal_rank": 1.0,
-      "citation_correctness": 1.0,
+      "citation_correctness": 0.0,
       "faithfulness": 1.0,
       "retrieved": [
         "httpx/advanced/event-hooks.md#0",
@@ -534,7 +534,7 @@
         "httpx/async.md#6"
       ],
       "cited": [
-        "httpx/advanced/event-hooks.md#0"
+        "httpx/advanced/event-hooks.md#1"
       ]
     },
     {
@@ -677,7 +677,7 @@
       "case_id": "q40",
       "recall_at_k": 1.0,
       "reciprocal_rank": 1.0,
-      "citation_correctness": 0.0,
+      "citation_correctness": 1.0,
       "faithfulness": 1.0,
       "retrieved": [
         "httpx/compatibility.md#3",
@@ -687,7 +687,7 @@
         "httpx/quickstart.md#20"
       ],
       "cited": [
-        "httpx/compatibility.md#17"
+        "httpx/compatibility.md#3"
       ]
     },
     {
@@ -772,7 +772,7 @@
         "httpx/environment_variables.md#1"
       ],
       "cited": [
-        "httpx/advanced/proxies.md#0"
+        "httpx/advanced/proxies.md#6"
       ]
     },
     {
@@ -861,7 +861,7 @@
       ]
     }
   ],
-  "commit": "6086fb65b3544f2cb9e5ede7fdf90f1979c64a57",
+  "commit": "4c41e5c55611b1f917d72529b5e75d168128376e",
   "provider": "fake",
   "chunker": "markdown",
   "chunk_size": 1000,
