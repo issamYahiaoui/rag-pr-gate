@@ -1,44 +1,26 @@
 """A deterministic stand-in for the chat model, built on Pydantic AI's FunctionModel.
 
 Turn one: call `search_docs` with the user's question. Turn two: answer with the passage
-sentence that shares the most terms with the question, cited as [n]. No network, no key.
+sentence that best answers the question (see `extractive`), cited as [n]. No network, no key.
 """
 
 from __future__ import annotations
 
 import json
-import re
 from collections.abc import AsyncIterator
 
 from pydantic_ai.messages import ModelMessage, ModelResponse, TextPart, ToolCallPart
 from pydantic_ai.models.function import AgentInfo, DeltaToolCall, DeltaToolCalls, FunctionModel
 
+from rag_pr_gate.adapters.extractive import pick_sentence
 from rag_pr_gate.adapters.rag_agent import SEARCH_TOOL, Passage, last_user_prompt, passages_since
-from rag_pr_gate.domain.text import split_sentences, tokenize
 
 NO_ANSWER = "The documentation passages I found do not cover this."
-_EMPHASIS = re.compile(r"\*\*|__")
-_BULLET = re.compile(r"^\s*(?:[*+-]|\d+\.)\s+")
-
-
-def _plain(sentence: str) -> str:
-    """Drops list markers and bold markers so the quoted sentence reads as prose."""
-    return " ".join(_EMPHASIS.sub("", _BULLET.sub("", sentence)).split())
 
 
 def compose_answer(question: str, passages: list[Passage], considered: int = 3) -> str:
-    terms = set(tokenize(question))
-    best: tuple[int, int, str] | None = None
-    for passage in passages[:considered]:
-        for sentence in split_sentences(passage.text):
-            if sentence.startswith("#") or sentence.startswith("```"):
-                continue
-            score = len(terms & set(tokenize(sentence)))
-            if score and (best is None or score > best[0]):
-                best = (score, passage.n, _plain(sentence))
-    if best is None:
-        return NO_ANSWER
-    return f"{best[2]} [{best[1]}]"
+    choice = pick_sentence(question, [(p.n, p.text) for p in passages[:considered]])
+    return choice.render() if choice else NO_ANSWER
 
 
 def _respond(messages: list[ModelMessage]) -> tuple[str, str | None]:
