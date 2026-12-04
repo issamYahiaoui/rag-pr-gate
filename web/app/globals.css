@@ -18,10 +18,6 @@
 }
 
 @layer components {
-  /* Controls need a 3:1 border against the page in both themes. */
-  .chip {
-    border-color: var(--line-strong);
-  }
   .chip[aria-current="page"] {
     background: var(--ink);
     border-color: var(--ink);
@@ -118,6 +114,22 @@
       padding: 0;
       overflow-y: auto;
     }
+  }
+
+  /* Inline code inside answer text, drawn like inline code in docs text. */
+  .answer code {
+    padding: 2px 6px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--fill);
+    color: var(--ink);
+    /* One unit: it moves to the next line whole, and breaks inside only when wider than the
+       answer. */
+    display: inline-block;
+    max-width: 100%;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    white-space: normal;
   }
 
   /* A citation marker inside answer text: a small ink pill. */

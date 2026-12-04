@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 test("opens with the default example answered, with a citation that opens its source", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByText("How do I enable HTTP/2?", { exact: true }).first()).toBeVisible();
+  await expect(page.locator(".answer code").first()).toHaveText("client = httpx.AsyncClient(http2=True)");
   const citation = page.getByRole("button", { name: /^Open source 1/ }).first();
   await expect(citation).toBeVisible();
   await citation.click();
@@ -26,7 +27,8 @@ test("shows the recorded gate failing, then passing, and asks a lost question li
   await expect(page.getByRole("heading", { name: /gate passed/ })).toBeVisible();
   await page.getByRole("link", { name: "Ask it live" }).first().click();
   await expect(page).toHaveURL(/#q=/);
-  await expect(page.getByRole("button", { name: /^Open source 1/ }).first()).toBeVisible();
+  await expect(page.getByText("Are response header lookups case-insensitive in httpx?")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Open source \d+:/ }).first()).toBeVisible();
 });
 
 test("fits the screen without sideways scrolling", async ({ page }) => {

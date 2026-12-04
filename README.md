@@ -52,17 +52,17 @@ the table shows only the fake-model numbers.
 <!-- STATS:START -->
 | Metric | Value | How it was measured |
 |---|---|---|
-| Source lines | 1,726 Python, 832 TypeScript | `scc` over backend/src, web/app, web/components, web/lib, deploy/api/src |
-| Test lines | 685 Python, 158 TypeScript | `scc` over backend/tests, web/tests |
-| Tests | 82 Python, 13 web | `pytest --collect-only`, `it(` in web/tests |
-| Line coverage (Python) | 96.1% | `pytest --cov` in `make stats` |
-| Test suite wall time | 28.3 s Python, 1.8 s web | `make stats`, same machine as the benchmark |
+| Source lines | 1,800 Python, 835 TypeScript | `scc` over backend/src, web/app, web/components, web/lib, deploy/api/src |
+| Test lines | 784 Python, 178 TypeScript | `scc` over backend/tests, web/tests |
+| Tests | 93 Python, 16 web | `pytest --collect-only`, `it(` in web/tests |
+| Line coverage (Python) | 96.3% | `pytest --cov` in `make stats` |
+| Test suite wall time | 30.8 s Python, 1.8 s web | `make stats`, same machine as the benchmark |
 | Direct runtime dependencies | 14 Python, 11 web | `backend/pyproject.toml`, `web/package.json` |
 | API Docker image | 527 MB | uncompressed layer sizes from `docker history` of `rag-pr-gate-api:local` (`make image`) |
-| Recall@5 | 0.960 | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `6086fb6` |
-| MRR | 0.792 | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `6086fb6` |
-| Citation correctness | 0.640 | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `6086fb6` |
-| Eval duration | 0.5 s | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `6086fb6` |
+| Recall@5 | 0.960 | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `4c41e5c` |
+| MRR | 0.792 | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `4c41e5c` |
+| Citation correctness | 0.680 | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `4c41e5c` |
+| Eval duration | 0.6 s | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `4c41e5c` |
 | Retrieval latency, hand-rolled | p50 6.14 ms, p95 6.82 ms | `make bench`: 200 runs after 20 warm-up, fake embedder with a fixed 5 ms delay, 170 chunks, k=5; x86_64 Linux, 4 CPUs, Python 3.12.13, commit `6086fb6`, 2026-12-01 |
 | Retrieval overhead, hand-rolled | p50 1.14 ms, p95 1.81 ms | latency minus the fixed embedding delay |
 | Retrieval latency, LlamaIndex | p50 8.28 ms, p95 9.73 ms | `make bench`: 200 runs after 20 warm-up, fake embedder with a fixed 5 ms delay, 170 chunks, k=5; x86_64 Linux, 4 CPUs, Python 3.12.13, commit `6086fb6`, 2026-12-01 |
@@ -127,7 +127,9 @@ Cloudflare Container, the UI on Workers.
 
 - **Ask the docs** (`/`) opens with "How do I enable HTTP/2?" already answered, offers three
   example questions and takes your own. Retrieval is the real hand-rolled hybrid retriever; answers
-  come from the offline extractive answerer, so the demo spends no LLM tokens.
+  come from the offline extractive answerer, so the demo spends no LLM tokens. For a "how"
+  question it quotes the instruction that leads into a code example, with the example when it is
+  one line; for any other question it quotes a statement.
 - **The gate on a pull request** (`/gate`) shows pull request #2 failing, then passing. That page
   is recorded, and says so: `scripts/record_gate.py` writes it from `gate eval` reports of the
   pull request's commits, compared with the gate's own `compare`. Each lost question links to the

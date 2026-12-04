@@ -12,6 +12,21 @@ describe("splitCitations", () => {
       { kind: "text", text: "." },
     ]);
   });
+
+  it("separates backtick spans as code, leaving brackets inside them alone", () => {
+    expect(splitCitations("Pass `http2=True` and `a[1]` [2]")).toEqual([
+      { kind: "text", text: "Pass " },
+      { kind: "code", text: "http2=True" },
+      { kind: "text", text: " and " },
+      { kind: "code", text: "a[1]" },
+      { kind: "text", text: " " },
+      { kind: "cite", n: 2 },
+    ]);
+  });
+
+  it("keeps an unmatched backtick as text", () => {
+    expect(splitCitations("a ` b")).toEqual([{ kind: "text", text: "a ` b" }]);
+  });
 });
 
 describe("parsePassages", () => {
