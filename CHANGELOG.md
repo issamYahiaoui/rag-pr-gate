@@ -1,3 +1,14 @@
+## [0.4.0](https://github.com/issamYahiaoui/rag-pr-gate/compare/v0.3.0...v0.4.0) (2026-12-04)
+
+### Features
+
+* **web:** render backtick spans in answers as inline code ([4c41e5c](https://github.com/issamYahiaoui/rag-pr-gate/commit/4c41e5c55611b1f917d72529b5e75d168128376e))
+
+### Bug Fixes
+
+* **backend:** answer each example question directly in the offline answerer ([c221a87](https://github.com/issamYahiaoui/rag-pr-gate/commit/c221a878289fc6aebe83dad8914c6bf69e80b78a))
+* **web:** sync the shared stylesheet and drop the local chip border rule ([3e4ffb3](https://github.com/issamYahiaoui/rag-pr-gate/commit/3e4ffb31afd02b55db71b7bc38ce56cdea2ca045))
+
 ## [0.3.0](https://github.com/issamYahiaoui/rag-pr-gate/compare/v0.2.1...v0.3.0) (2026-12-03)
 
 ### Features
