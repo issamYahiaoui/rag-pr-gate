@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
 
 const ROOT = join(__dirname, "..");
 const SOURCES = ["app", "components", "styles"];
+// The one accent the shared design system allows (STANDARDS 4.18); every other colour stays grey.
+const ACCENT = new Set(["a78bfa", "c4b5fd", "6d28d9", "5b21b6"]);
 const PALETTE =
   /\b(?:text|bg|border|outline|decoration|ring|fill|stroke)-(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d/;
 
@@ -22,7 +24,7 @@ function huedColours(source: string): string[] {
     .map((m) => m[1]!.toLowerCase())
     .filter((h) => {
       const c = h.length === 3 ? [...h].map((x) => x + x) : [h.slice(0, 2), h.slice(2, 4), h.slice(4, 6)];
-      return new Set(c).size > 1;
+      return new Set(c).size > 1 && !ACCENT.has(h);
     })
     .map((h) => `#${h}`);
   const oklch = [...source.matchAll(/oklch\(\s*[\d.]+%?\s+([\d.]+)/g)]
