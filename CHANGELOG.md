@@ -1,3 +1,9 @@
+## [0.4.1](https://github.com/issamYahiaoui/rag-pr-gate/compare/v0.4.0...v0.4.1) (2026-12-06)
+
+### Bug Fixes
+
+* take the shared stylesheet with the violet accent ([21fc8d8](https://github.com/issamYahiaoui/rag-pr-gate/commit/21fc8d816822384cb47a9ee8601c89f16240f250))
+
 ## [0.4.0](https://github.com/issamYahiaoui/rag-pr-gate/compare/v0.3.0...v0.4.0) (2026-12-04)
 
 ### Features
