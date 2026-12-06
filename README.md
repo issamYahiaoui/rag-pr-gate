@@ -53,7 +53,7 @@ the table shows only the fake-model numbers.
 | Metric | Value | How it was measured |
 |---|---|---|
 | Source lines | 1,800 Python, 835 TypeScript | `scc` over backend/src, web/app, web/components, web/lib, deploy/api/src |
-| Test lines | 784 Python, 178 TypeScript | `scc` over backend/tests, web/tests |
+| Test lines | 784 Python, 179 TypeScript | `scc` over backend/tests, web/tests |
 | Tests | 93 Python, 16 web | `pytest --collect-only`, `it(` in web/tests |
 | Line coverage (Python) | 96.3% | `pytest --cov` in `make stats` |
 | Test suite wall time | 30.8 s Python, 1.8 s web | `make stats`, same machine as the benchmark |
