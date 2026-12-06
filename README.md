@@ -141,7 +141,7 @@ Cloudflare Container, the UI on Workers.
   `GATE_INGEST_ENABLED` in [`.env.example`](.env.example)).
 - CI drives both pages with Playwright on desktop and phone viewports (`pnpm e2e` in `web/`), and
   the post-deploy smoke test checks the live pages.
-- The UI is black and white only: dark by default, with a sun icon that switches to light and
+- The UI is black and white, with one violet accent on the primary button, the current nav item and the focus ring: dark by default, with a sun icon that switches to light and
   remembers the choice in your browser. A state such as "gate failed" is a shape plus a word,
   never a colour. Code, tables and source passages sit in titled blocks with a copy control;
   table columns sort by their header. The stylesheet, script and fonts are served by the site
