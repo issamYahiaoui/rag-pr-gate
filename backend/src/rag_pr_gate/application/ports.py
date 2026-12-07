@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from decimal import Decimal
 from typing import Protocol
 
 from rag_pr_gate.domain.models import Answer, Chunk, Document, ScoredChunk
@@ -58,3 +59,11 @@ class Judge(Protocol):
 
 class DocumentSource(Protocol):
     def load(self) -> list[Document]: ...
+
+
+class SpendLedger(Protocol):
+    """Model spend in US dollars per calendar month (`YYYY-MM`)."""
+
+    def spent(self, month: str) -> Decimal: ...
+
+    def add(self, month: str, usd: Decimal) -> None: ...
