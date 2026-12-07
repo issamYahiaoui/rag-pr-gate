@@ -30,6 +30,7 @@ export function describeError(error: Error): string {
     if (code === 429) return "Too many questions from your address. Wait a minute, then ask again.";
     if (code === 413 || code === 422) return "The server could not accept that question. Try a shorter one.";
     if (code === 504) return "The answer took too long. Ask again.";
+    if (code === 503) return "The demo has used up its model budget for this month. Try again next month.";
     return `The demo API answered with HTTP ${code}. Ask again in a moment.`;
   }
   if (error instanceof TypeError)
