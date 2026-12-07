@@ -23,6 +23,8 @@ export class GatekeeperApi extends Container<Env> {
       GATE_CLIENT_IP_HEADER: "cf-connecting-ip",
       GATE_RATE_LIMIT_PER_MINUTE: "60",
       GATE_INGEST_ENABLED: "false",
+      // Only spent if GATE_PROVIDER is ever switched to a real provider: a hard monthly cap.
+      GATE_MONTHLY_BUDGET_USD: "5",
     };
   }
 }
