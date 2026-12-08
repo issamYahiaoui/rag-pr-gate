@@ -1,3 +1,10 @@
+## [0.5.0](https://github.com/issamYahiaoui/rag-pr-gate/compare/v0.4.1...v0.5.0) (2026-12-08)
+
+### Features
+
+* **api:** cap monthly spend on real model providers ([5787bee](https://github.com/issamYahiaoui/rag-pr-gate/commit/5787bee0685a490e7f893f9a0829b280754e0a53))
+* **web:** explain a refusal when the model budget is used up ([9394ac2](https://github.com/issamYahiaoui/rag-pr-gate/commit/9394ac24e3186775e0e7058f52cec927dd5d8047))
+
 ## [0.4.1](https://github.com/issamYahiaoui/rag-pr-gate/compare/v0.4.0...v0.4.1) (2026-12-06)
 
 ### Bug Fixes
