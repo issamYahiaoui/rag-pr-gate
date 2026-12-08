@@ -31,6 +31,13 @@ make eval                        # the 50-case eval, offline, no API keys
 Everything runs on deterministic fakes by default. To use real models, copy `.env.example` to
 `.env`, set `GATE_PROVIDER=openai`, `GATE_LLM_BASE_URL` and `GATE_LLM_API_KEY` (any
 OpenAI-compatible endpoint), and set `GATE_EMBEDDING_DIMENSIONS` to match the embedding model.
+Real providers always run behind the per-address rate limit and a monthly budget (default $5):
+every chat, judge and embedding call is checked against this month's spend before it starts and
+charged at `GATE_PRICE_*_PER_MTOK` with the tokens the provider reports. Once the budget is
+used up, the API answers HTTP 503 with `Retry-After` until the next calendar month (UTC) and
+`gate eval` exits with code 3. Set `GATE_BUDGET_FILE` so the spend survives restarts; without
+it the spend is kept in memory. The call that crosses the budget still completes, so spend can
+exceed it by the cost of the calls already running.
 
 ## The headline number
 
@@ -52,11 +59,11 @@ the table shows only the fake-model numbers.
 <!-- STATS:START -->
 | Metric | Value | How it was measured |
 |---|---|---|
-| Source lines | 1,800 Python, 835 TypeScript | `scc` over backend/src, web/app, web/components, web/lib, deploy/api/src |
-| Test lines | 784 Python, 179 TypeScript | `scc` over backend/tests, web/tests |
-| Tests | 93 Python, 16 web | `pytest --collect-only`, `it(` in web/tests |
-| Line coverage (Python) | 96.3% | `pytest --cov` in `make stats` |
-| Test suite wall time | 30.8 s Python, 1.8 s web | `make stats`, same machine as the benchmark |
+| Source lines | 2,049 Python, 837 TypeScript | `scc` over backend/src, web/app, web/components, web/lib, deploy/api/src |
+| Test lines | 979 Python, 180 TypeScript | `scc` over backend/tests, web/tests |
+| Tests | 109 Python, 16 web | `pytest --collect-only`, `it(` in web/tests |
+| Line coverage (Python) | 96.8% | `pytest --cov` in `make stats` |
+| Test suite wall time | 31.7 s Python, 1.6 s web | `make stats`, same machine as the benchmark |
 | Direct runtime dependencies | 14 Python, 11 web | `backend/pyproject.toml`, `web/package.json` |
 | API Docker image | 527 MB | uncompressed layer sizes from `docker history` of `rag-pr-gate-api:local` (`make image`) |
 | Recall@5 | 0.960 | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `4c41e5c` |

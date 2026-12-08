@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+from decimal import Decimal
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from rag_pr_gate.domain.fusion import DEFAULT_CANDIDATES
@@ -45,3 +46,23 @@ class Settings(BaseSettings):
     request_timeout_s: float = Field(default=30.0, gt=0)
     client_ip_header: str | None = None  # e.g. cf-connecting-ip behind Cloudflare
     ingest_enabled: bool = True  # POST /api/ingest fetches a URL and changes the shared index
+
+    # Spending cap for real providers (fakes cost nothing). Calls are refused for the rest of
+    # the calendar month (UTC) once the cap is reached. Prices are US dollars per million
+    # tokens; set them to your provider's prices for the configured models.
+    monthly_budget_usd: Decimal = Field(default=Decimal("5"), ge=0)
+    budget_file: Path | None = None  # JSON spend ledger; unset keeps it in memory
+    price_input_per_mtok: Decimal = Field(default=Decimal("0.40"), ge=0)
+    price_output_per_mtok: Decimal = Field(default=Decimal("1.60"), ge=0)
+    price_embedding_per_mtok: Decimal = Field(default=Decimal("0.02"), ge=0)
+
+    @field_validator("budget_file", mode="before")
+    @classmethod
+    def _blank_means_unset(cls, value: object) -> object:
+        return None if isinstance(value, str) and not value.strip() else value
+
+    @model_validator(mode="after")
+    def _real_providers_are_rate_limited(self) -> Settings:
+        if self.provider != "fake" and self.rate_limit_per_minute == 0:
+            raise ValueError("a real provider needs GATE_RATE_LIMIT_PER_MINUTE above 0")
+        return self

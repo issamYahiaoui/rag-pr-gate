@@ -3,6 +3,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from rag_pr_gate.cli.main import main, provenance
 from rag_pr_gate.config import Settings
 
@@ -92,3 +94,15 @@ def test_provenance_names_the_models_only_for_real_providers() -> None:
     )
     assert real["models"] == {"chat": "c", "judge": "j", "embedding": "e"}
     assert isinstance(real["date"], str)
+
+
+def test_eval_stops_with_a_clear_message_when_the_budget_is_used_up(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("GATE_PROVIDER", "openai")
+    monkeypatch.setenv("GATE_LLM_API_KEY", "not-used")
+    monkeypatch.setenv("GATE_MONTHLY_BUDGET_USD", "0")
+    out = tmp_path / "head.json"
+    assert main(["eval", "--cases", str(_cases(tmp_path, 1)), "--out", str(out)]) == 3
+    assert "monthly budget" in capsys.readouterr().err
+    assert not out.exists()

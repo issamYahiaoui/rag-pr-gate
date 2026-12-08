@@ -11,7 +11,7 @@ from contextlib import asynccontextmanager
 import uvicorn
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 from pydantic_ai.ui.vercel_ai import VercelAIAdapter
 
@@ -30,6 +30,7 @@ from rag_pr_gate.application.ingest import chunk_documents
 from rag_pr_gate.bootstrap import Container, build_container, chunker_for
 from rag_pr_gate.config import Settings
 from rag_pr_gate.domain.addresses import NonPublicAddressError
+from rag_pr_gate.domain.budget import BudgetExceededError
 from rag_pr_gate.domain.models import Chunk, Document
 from rag_pr_gate.domain.rate_limit import SlidingWindowLimiter
 
@@ -49,12 +50,15 @@ class State:
         self.documents, self.chunks = documents, chunks
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
-    state = State(build_container(settings))
+def create_app(settings: Settings | None = None, container: Container | None = None) -> FastAPI:
+    state = State(container or build_container(settings))
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncGenerator[None]:
-        await state.reindex(state.container.source.load())
+        try:
+            await state.reindex(state.container.source.load())
+        except BudgetExceededError as exc:  # serve refusals instead of failing to start
+            log.warning("starting without an index: %s", exc)
         log.info("indexed %d chunks with %s", len(state.chunks), state.container.retriever.name)
         yield
 
@@ -79,6 +83,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     if telemetry.enabled():
         FastAPIInstrumentor.instrument_app(app)
+
+    @app.exception_handler(BudgetExceededError)
+    async def budget_used_up(_: Request, exc: BudgetExceededError) -> JSONResponse:  # pyright: ignore[reportUnusedFunction]
+        return JSONResponse(
+            {"detail": "The monthly budget for model calls is used up. Try again next month."},
+            status_code=503,
+            headers={"retry-after": str(exc.retry_after_s)},
+        )
 
     @app.get("/health")
     async def health() -> Health:
@@ -116,6 +128,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.post("/api/chat")
     async def chat(request: Request) -> Response:
+        if state.container.budget:  # refuse before the stream starts, not inside it
+            state.container.budget.ensure_available()
         started = time.perf_counter()
         response = await VercelAIAdapter[None, str].dispatch_request(
             request, agent=state.container.agent, sdk_version=7

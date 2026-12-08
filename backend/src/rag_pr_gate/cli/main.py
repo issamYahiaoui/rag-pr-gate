@@ -24,6 +24,7 @@ from rag_pr_gate.application.ingest import IngestCorpus, chunk_documents
 from rag_pr_gate.application.ports import Retriever
 from rag_pr_gate.bootstrap import build_container, chunker_for
 from rag_pr_gate.config import Settings
+from rag_pr_gate.domain.budget import BudgetExceededError
 from rag_pr_gate.domain.gate import compare, render_markdown
 
 os.environ.setdefault("PYDANTIC_AI_NO_BANNER", "1")
@@ -187,7 +188,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "compare":
         return _compare(args)
     runner = _eval if args.command == "eval" else _bench
-    return asyncio.run(runner(args))
+    try:
+        return asyncio.run(runner(args))
+    except BudgetExceededError as exc:
+        print(f"gate: {exc}; raise GATE_MONTHLY_BUDGET_USD to continue", file=sys.stderr)
+        return 3
 
 
 if __name__ == "__main__":

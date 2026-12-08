@@ -24,6 +24,7 @@ describe("describeError", () => {
     expect(describeError(apiError(429))).toMatch(/Wait a minute/);
     expect(describeError(apiError(413))).toMatch(/shorter/);
     expect(describeError(apiError(504))).toMatch(/too long/);
+    expect(describeError(apiError(503))).toMatch(/budget/);
     expect(describeError(apiError(500))).toMatch(/HTTP 500/);
     expect(describeError(new TypeError("Failed to fetch"))).toMatch(/Could not reach/);
     expect(describeError(new Error("odd"))).toBe("odd");
