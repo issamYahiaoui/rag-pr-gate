@@ -1,4 +1,4 @@
-"""`gate`: run the eval, compare two reports, and benchmark retrieval."""
+"""`gate`: run the eval, compare two reports, benchmark retrieval, and serve the MCP tool."""
 
 from __future__ import annotations
 
@@ -26,6 +26,7 @@ from rag_pr_gate.bootstrap import build_container, chunker_for
 from rag_pr_gate.config import Settings
 from rag_pr_gate.domain.budget import BudgetExceededError
 from rag_pr_gate.domain.gate import compare, render_markdown
+from rag_pr_gate.mcp_server.server import build_mcp_server
 
 os.environ.setdefault("PYDANTIC_AI_NO_BANNER", "1")
 
@@ -152,6 +153,21 @@ async def _bench(args: argparse.Namespace) -> int:
     return 0
 
 
+async def _mcp(args: argparse.Namespace) -> int:
+    telemetry.setup()
+    server = build_mcp_server(build_container(_settings(args)))
+    try:
+        if args.transport == "stdio":
+            await server.run_async(transport="stdio", show_banner=False)
+        else:
+            await server.run_async(
+                transport="http", show_banner=False, host=args.host, port=args.port
+            )
+    finally:
+        telemetry.shutdown()
+    return 0
+
+
 def _machine() -> str:
     python = platform.python_version()
     return f"{platform.machine()} {platform.system()}, {os.cpu_count()} CPUs, Python {python}"
@@ -180,6 +196,13 @@ def _parser() -> argparse.ArgumentParser:
     bench.add_argument("--runs", type=int, default=200)
     bench.add_argument("--warmup", type=int, default=20)
     bench.add_argument("--fake-delay-ms", dest="fake_delay_ms", type=float, default=5.0)
+
+    mcp = sub.add_parser("mcp", help="serve search_docs as an MCP tool (stdio by default)")
+    mcp.add_argument("--transport", choices=["stdio", "http"], default="stdio")
+    mcp.add_argument("--host", default="127.0.0.1", help="http only")
+    mcp.add_argument("--port", type=int, default=8001, help="http only; the endpoint is /mcp")
+    mcp.add_argument("--retriever", choices=["handrolled", "llamaindex"])
+    mcp.add_argument("--top-k", dest="top_k", type=int, help="default k when the call omits it")
     return parser
 
 
@@ -187,7 +210,7 @@ def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     if args.command == "compare":
         return _compare(args)
-    runner = _eval if args.command == "eval" else _bench
+    runner = {"eval": _eval, "bench": _bench, "mcp": _mcp}[args.command]
     try:
         return asyncio.run(runner(args))
     except BudgetExceededError as exc:
