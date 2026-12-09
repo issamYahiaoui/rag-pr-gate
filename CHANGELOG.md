@@ -1,3 +1,13 @@
+## [0.6.0](https://github.com/issamYahiaoui/rag-pr-gate/compare/v0.5.0...v0.6.0) (2026-12-09)
+
+### Features
+
+* **mcp:** serve search_docs as an MCP tool with FastMCP ([01330be](https://github.com/issamYahiaoui/rag-pr-gate/commit/01330be2ec97f8bb1ef45b3fdd3cb7e5d553f843))
+
+### Bug Fixes
+
+* **mcp:** make FastMCP an optional extra to keep the API image under 600 MB ([bfc79c7](https://github.com/issamYahiaoui/rag-pr-gate/commit/bfc79c72838298d573fb3cd9a35d22c109eb21c4))
+
 ## [0.5.0](https://github.com/issamYahiaoui/rag-pr-gate/compare/v0.4.1...v0.5.0) (2026-12-08)
 
 ### Features
