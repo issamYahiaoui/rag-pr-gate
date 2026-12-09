@@ -3078,7 +3078,6 @@ version = "0.5.0"
 source = { editable = "." }
 dependencies = [
     { name = "fastapi" },
-    { name = "fastmcp" },
     { name = "httpx" },
     { name = "httpx2" },
     { name = "llama-index-core" },
@@ -3094,8 +3093,14 @@ dependencies = [
     { name = "uvicorn", extra = ["standard"] },
 ]
 
+[package.optional-dependencies]
+mcp = [
+    { name = "fastmcp" },
+]
+
 [package.dev-dependencies]
 dev = [
+    { name = "fastmcp" },
     { name = "pyright" },
     { name = "pytest" },
     { name = "pytest-asyncio" },
@@ -3106,7 +3111,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "fastapi", specifier = ">=0.165" },
-    { name = "fastmcp", specifier = ">=4.2.7" },
+    { name = "fastmcp", marker = "extra == 'mcp'", specifier = ">=4.2.7" },
     { name = "httpx", specifier = ">=0.28" },
     { name = "httpx2", specifier = ">=2.17.0" },
     { name = "llama-index-core", specifier = ">=0.14.26" },
@@ -3121,9 +3126,11 @@ requires-dist = [
     { name = "qdrant-client", specifier = ">=1.20" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.30" },
 ]
+provides-extras = ["mcp"]
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "fastmcp", specifier = ">=4.2.7" },
     { name = "pyright", specifier = ">=1.1.390" },
     { name = "pytest", specifier = ">=8" },
     { name = "pytest-asyncio", specifier = ">=0.24" },

@@ -26,7 +26,6 @@ from rag_pr_gate.bootstrap import build_container, chunker_for
 from rag_pr_gate.config import Settings
 from rag_pr_gate.domain.budget import BudgetExceededError
 from rag_pr_gate.domain.gate import compare, render_markdown
-from rag_pr_gate.mcp_server.server import build_mcp_server
 
 os.environ.setdefault("PYDANTIC_AI_NO_BANNER", "1")
 
@@ -154,6 +153,11 @@ async def _bench(args: argparse.Namespace) -> int:
 
 
 async def _mcp(args: argparse.Namespace) -> int:
+    try:  # FastMCP is the optional `mcp` extra, kept out of the API image
+        from rag_pr_gate.mcp_server.server import build_mcp_server  # noqa: PLC0415
+    except ModuleNotFoundError as exc:
+        print(f"gate: {exc.name} is missing; install the `mcp` extra", file=sys.stderr)
+        return 2
     telemetry.setup()
     server = build_mcp_server(build_container(_settings(args)))
     try:
