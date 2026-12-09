@@ -59,11 +59,11 @@ the table shows only the fake-model numbers.
 <!-- STATS:START -->
 | Metric | Value | How it was measured |
 |---|---|---|
-| Source lines | 2,049 Python, 837 TypeScript | `scc` over backend/src, web/app, web/components, web/lib, deploy/api/src |
-| Test lines | 979 Python, 180 TypeScript | `scc` over backend/tests, web/tests |
-| Tests | 109 Python, 16 web | `pytest --collect-only`, `it(` in web/tests |
-| Line coverage (Python) | 96.8% | `pytest --cov` in `make stats` |
-| Test suite wall time | 31.7 s Python, 1.6 s web | `make stats`, same machine as the benchmark |
+| Source lines | 2,134 Python, 837 TypeScript | `scc` over backend/src, web/app, web/components, web/lib, deploy/api/src |
+| Test lines | 1,052 Python, 180 TypeScript | `scc` over backend/tests, web/tests |
+| Tests | 117 Python, 16 web | `pytest --collect-only`, `it(` in web/tests |
+| Line coverage (Python) | 96.1% | `pytest --cov` in `make stats` |
+| Test suite wall time | 38.7 s Python, 8.8 s web | `make stats`, same machine as the benchmark |
 | Direct runtime dependencies | 14 Python, 11 web | `backend/pyproject.toml`, `web/package.json` |
 | API Docker image | 527 MB | uncompressed layer sizes from `docker history` of `rag-pr-gate-api:local` (`make image`) |
 | Recall@5 | 0.960 | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `4c41e5c` |
@@ -99,6 +99,7 @@ flowchart LR
   A -- "answer with [n]" --> U
   U -- "click [n]" --> P[GET /api/passages/id]
   G[gate eval / compare] --> A
+  M[MCP client<br/>any agent] -- "gate mcp<br/>tool: search_docs" --> H
   G -- "recall@k, MRR,<br/>citation correctness,<br/>faithfulness (judge port)" --> PR[PR comment<br/>fail on drop]
 ```
 
@@ -156,6 +157,38 @@ Cloudflare Container, the UI on Workers.
   under the SIL Open Font License, see `OFL.txt`), and are refreshed unchanged with `make ink`;
   project rules live in [`web/app/globals.css`](web/app/globals.css). Spacing comes from one
   scale, and the e2e suite checks the page edges and section rhythm in a browser.
+
+### Use the retriever from another agent (MCP)
+
+`gate mcp` serves the retriever as an MCP tool, `search_docs`, built with
+[FastMCP](https://github.com/PrefectHQ/fastmcp). It indexes the corpus on start-up and returns
+the same numbered passages the chat agent sees, so an agent in any MCP-capable harness can
+answer and cite `[n]` the same way. The tool is read-only, takes `query` (1 to 2,000
+characters) and an optional `k` (1 to 50, default `GATE_TOP_K`), and returns the retriever's
+name and the passages, best first.
+
+```sh
+uv run --project backend --extra mcp gate mcp                    # stdio, for a client that starts it
+uv run --project backend --extra mcp gate mcp --transport http   # Streamable HTTP on :8001/mcp
+```
+
+A client that launches servers from a JSON config points at the same command:
+
+```json
+{ "mcpServers": { "gatekeeper": {
+  "command": "uv",
+  "args": ["run", "--project", "/path/to/rag-pr-gate/backend", "--extra", "mcp", "gate", "mcp"]
+} } }
+```
+
+FastMCP is the optional `mcp` extra, so the API image does not carry it. The server reads the
+same `GATE_*` settings as the API (`--retriever llamaindex` and `--top-k` override two of them),
+so with fakes it needs no keys. Real providers count against the same monthly
+budget as the API (shared with it through `GATE_BUDGET_FILE`); once it is used up the tool
+returns an error instead of passages. The HTTP transport binds to localhost and has no
+authentication or rate limit: put it behind your own gateway before exposing it.
+`backend/tests/integration/test_mcp_server.py` connects a client in memory and over stdio, lists
+the tool and checks the passages it returns.
 
 Observability: `docker compose --profile obs up` adds Grafana LGTM on http://localhost:3001 with
 the [Gatekeeper dashboard](ops/grafana/dashboards/gatekeeper.json): retrieval latency, time to

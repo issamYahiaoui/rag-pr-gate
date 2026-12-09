@@ -13,7 +13,10 @@ embedding call must run against a deterministic fake in CI.
 `domain/` holds entities and pure logic (chunking, BM25, rank fusion, metrics, the gate
 decision). `application/` holds the use cases (ingest, eval, bench) and the ports: `Retriever`,
 `Embedder`, `VectorStore`, `Reranker`, `Answerer`, `Judge`, `DocumentSource`. `adapters/`
-implements them; `bootstrap.py` is the only place that chooses implementations.
+implements them; `bootstrap.py` is the only place that chooses implementations. Three thin
+transports sit on top: the HTTP API (`api/`), the `gate` command line (`cli/`) and an MCP server
+(`mcp_server/`) that exposes the `Retriever` port as the `search_docs` tool, built with FastMCP
+rather than a hand-written protocol layer.
 
 Patterns, each removing a concrete problem:
 
