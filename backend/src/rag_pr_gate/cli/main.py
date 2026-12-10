@@ -101,6 +101,8 @@ def _compare(args: argparse.Namespace) -> int:
         args.threshold,
         base.case_recall() if base else None,
         head.case_recall(),
+        base_scores=base.case_scores() if base else None,
+        head_scores=head.case_scores(),
     )
     markdown = render_markdown(result, head.k, len(head.cases), git_commit())
     if args.markdown:
