@@ -59,11 +59,11 @@ the table shows only the fake-model numbers.
 <!-- STATS:START -->
 | Metric | Value | How it was measured |
 |---|---|---|
-| Source lines | 2,134 Python, 837 TypeScript | `scc` over backend/src, web/app, web/components, web/lib, deploy/api/src |
-| Test lines | 1,052 Python, 180 TypeScript | `scc` over backend/tests, web/tests |
-| Tests | 117 Python, 16 web | `pytest --collect-only`, `it(` in web/tests |
-| Line coverage (Python) | 96.1% | `pytest --cov` in `make stats` |
-| Test suite wall time | 38.7 s Python, 8.8 s web | `make stats`, same machine as the benchmark |
+| Source lines | 2,274 Python, 837 TypeScript | `scc` over backend/src, web/app, web/components, web/lib, deploy/api/src |
+| Test lines | 1,151 Python, 180 TypeScript | `scc` over backend/tests, web/tests |
+| Tests | 130 Python, 16 web | `pytest --collect-only`, `it(` in web/tests |
+| Line coverage (Python) | 96.3% | `pytest --cov` in `make stats` |
+| Test suite wall time | 39.6 s Python, 2.0 s web | `make stats`, same machine as the benchmark |
 | Direct runtime dependencies | 14 Python, 11 web | `backend/pyproject.toml`, `web/package.json` |
 | API Docker image | 527 MB | uncompressed layer sizes from `docker history` of `rag-pr-gate-api:local` (`make image`) |
 | Recall@5 | 0.960 | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `4c41e5c` |
@@ -116,7 +116,11 @@ flowchart LR
 4. **Gate.** `gate eval` runs the 50 cases through the same agent. A retrieved chunk is relevant
    when it covers the case's quoted evidence span, so the eval set survives chunking changes.
    On a pull request touching retrieval, the workflow evaluates main and the PR, posts the diff
-   as a sticky comment, and fails if any metric drops by more than 0.02.
+   as a sticky comment, and fails if any metric drops by more than 0.02. With 50 cases one
+   question that flips moves recall by 0.02, so each delta carries a 95% bootstrap interval
+   (paired over the cases both branches scored, seeded, so the same reports give the same
+   interval). A drop whose interval contains zero is marked "inside the noise"; the threshold
+   still decides pass or fail.
 
 **The gate at work.** [Pull request #2](https://github.com/issamYahiaoui/rag-pr-gate/pull/2)
 narrowed the fusion candidate pool from 20 to 15 per ranking. The gate
