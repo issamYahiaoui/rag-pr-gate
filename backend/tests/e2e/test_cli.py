@@ -35,6 +35,18 @@ def test_eval_is_deterministic(tmp_path: Path) -> None:
     assert json.loads(a.read_text())["cases"] == json.loads(b.read_text())["cases"]
 
 
+def test_compare_comment_shows_an_interval_per_metric(tmp_path: Path) -> None:
+    cases = _cases(tmp_path, 8)
+    base, head, comment = tmp_path / "b.json", tmp_path / "h.json", tmp_path / "c.md"
+    main(["eval", "--cases", str(cases), "--out", str(base)])
+    main(["eval", "--cases", str(cases), "--out", str(head), "--top-k", "1"])
+    main(["compare", "--base", str(base), "--head", str(head), "--markdown", str(comment)])
+    rows = [line for line in comment.read_text().splitlines() if line.startswith("| ")][1:]
+    assert len(rows) == 4
+    assert all(row.rstrip(" |").split("| ")[-1].startswith("[") for row in rows)
+    assert "over 8 cases" in comment.read_text()
+
+
 def test_compare_fails_when_a_metric_drops(tmp_path: Path) -> None:
     def report(path: Path, recall: float) -> Path:
         metrics = {

@@ -31,6 +31,18 @@ def load_cases(path: Path) -> list[EvalCase]:
 class CaseOut(BaseModel):
     case_id: str
     recall_at_k: float
+    reciprocal_rank: float
+    citation_correctness: float
+    faithfulness: float
+
+    def scores(self) -> dict[str, float]:
+        """Per-case scores keyed by the summary metric they average into."""
+        return {
+            "recall_at_k": self.recall_at_k,
+            "mrr": self.reciprocal_rank,
+            "citation_correctness": self.citation_correctness,
+            "faithfulness": self.faithfulness,
+        }
 
 
 class ReportIn(BaseModel):
@@ -45,6 +57,9 @@ class ReportIn(BaseModel):
 
     def case_recall(self) -> dict[str, float]:
         return {c.case_id: c.recall_at_k for c in self.cases}
+
+    def case_scores(self) -> dict[str, dict[str, float]]:
+        return {c.case_id: c.scores() for c in self.cases}
 
 
 def read_report(path: Path) -> ReportIn:

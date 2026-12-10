@@ -16,6 +16,13 @@ drop beyond `GATE_GATE_THRESHOLD` (0.02). The workflow evaluates the PR head and
 in a worktree, each with its own corpus and eval set. Swapping to the Action later is a workflow
 change only.
 
+Each delta in the comment carries a 95% bootstrap interval: the case ids both reports share are
+resampled 2000 times with a fixed seed, and the interval is the 2.5th to 97.5th percentile of
+the mean per-case difference. Pairing the cases removes the variance that comes from how hard
+each question is, so the interval is narrower than two independent ones. The interval informs
+the reviewer and does not decide the gate: with 50 cases nearly every one-question drop is
+inside the noise, and a gate that ignored those would let a run of small regressions through.
+
 Releases: semantic-release on `main` after CI passes, conventional commits enforced by
 commitlint, versions kept below 1.0.0 (a `v0.0.0` bootstrap tag and breaking changes mapped to
 minor). Deploys: the API image to Cloudflare Containers and the UI to Workers through OpenNext,
