@@ -59,11 +59,11 @@ the table shows only the fake-model numbers.
 <!-- STATS:START -->
 | Metric | Value | How it was measured |
 |---|---|---|
-| Source lines | 2,274 Python, 837 TypeScript | `scc` over backend/src, web/app, web/components, web/lib, deploy/api/src |
-| Test lines | 1,151 Python, 180 TypeScript | `scc` over backend/tests, web/tests |
-| Tests | 130 Python, 16 web | `pytest --collect-only`, `it(` in web/tests |
-| Line coverage (Python) | 96.3% | `pytest --cov` in `make stats` |
-| Test suite wall time | 39.6 s Python, 2.0 s web | `make stats`, same machine as the benchmark |
+| Source lines | 2,387 Python, 837 TypeScript | `scc` over backend/src, web/app, web/components, web/lib, deploy/api/src |
+| Test lines | 1,234 Python, 180 TypeScript | `scc` over backend/tests, web/tests |
+| Tests | 137 Python, 16 web | `pytest --collect-only`, `it(` in web/tests |
+| Line coverage (Python) | 96.4% | `pytest --cov` in `make stats` |
+| Test suite wall time | 34.4 s Python, 1.8 s web | `make stats`, same machine as the benchmark |
 | Direct runtime dependencies | 14 Python, 11 web | `backend/pyproject.toml`, `web/package.json` |
 | API Docker image | 527 MB | uncompressed layer sizes from `docker history` of `rag-pr-gate-api:local` (`make image`) |
 | Recall@5 | 0.960 | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `4c41e5c` |
