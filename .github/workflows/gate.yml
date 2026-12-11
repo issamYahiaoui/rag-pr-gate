@@ -45,7 +45,8 @@ jobs:
         id: compare
         run: |
           set +e
-          uv run --project backend gate compare --base reports/base.json --head reports/head.json --markdown reports/comment.md
+          uv run --project backend gate compare --base reports/base.json --head reports/head.json \
+            --cases evals/cases.jsonl --markdown reports/comment.md
           echo "status=$?" >> "$GITHUB_OUTPUT"
           cat reports/comment.md >> "$GITHUB_STEP_SUMMARY"
       - name: Post or update the PR comment

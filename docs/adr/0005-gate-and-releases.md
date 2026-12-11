@@ -23,6 +23,12 @@ each question is, so the interval is narrower than two independent ones. The int
 the reviewer and does not decide the gate: with 50 cases nearly every one-question drop is
 inside the noise, and a gate that ignored those would let a run of small regressions through.
 
+A delta says that retrieval got worse, not where. The comment therefore lists every case whose
+per-case scores differ between the two reports, worse ones first, with its question (read from
+the PR's eval set) and the rank of its evidence passage before and after. The rank is recovered
+from the reciprocal rank each report already stores, so a base report written by an older gate
+still works and the report format does not change.
+
 Releases: semantic-release on `main` after CI passes, conventional commits enforced by
 commitlint, versions kept below 1.0.0 (a `v0.0.0` bootstrap tag and breaking changes mapped to
 minor). Deploys: the API image to Cloudflare Containers and the UI to Workers through OpenNext,
