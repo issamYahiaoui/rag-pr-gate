@@ -120,7 +120,9 @@ flowchart LR
    question that flips moves recall by 0.02, so each delta carries a 95% bootstrap interval
    (paired over the cases both branches scored, seeded, so the same reports give the same
    interval). A drop whose interval contains zero is marked "inside the noise"; the threshold
-   still decides pass or fail.
+   still decides pass or fail. Below the metrics, the comment lists every case whose scores
+   moved, regressions first: the question, the rank of its evidence passage on main and on the
+   PR (or "not in top k"), and whether the evidence or the citations were lost or gained.
 
 **The gate at work.** [Pull request #2](https://github.com/issamYahiaoui/rag-pr-gate/pull/2)
 narrowed the fusion candidate pool from 20 to 15 per ranking. The gate
