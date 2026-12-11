@@ -1,9 +1,3 @@
-## [0.7.0](https://github.com/issamYahiaoui/rag-pr-gate/compare/v0.6.0...v0.7.0) (2026-12-10)
-
-### Features
-
-* **gate:** show a 95% bootstrap interval per metric in the PR comment ([e8ad9fd](https://github.com/issamYahiaoui/rag-pr-gate/commit/e8ad9fd5b60f8d6f89f91b573d0a6402ba526d26))
-
 ## [0.6.0](https://github.com/issamYahiaoui/rag-pr-gate/compare/v0.5.0...v0.6.0) (2026-12-09)
 
 ### Features
