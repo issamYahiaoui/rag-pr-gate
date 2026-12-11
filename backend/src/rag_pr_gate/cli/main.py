@@ -103,12 +103,19 @@ def _compare(args: argparse.Namespace) -> int:
         head.case_recall(),
         base_scores=base.case_scores() if base else None,
         head_scores=head.case_scores(),
+        questions=_questions(args),
     )
     markdown = render_markdown(result, head.k, len(head.cases), git_commit())
     if args.markdown:
         Path(args.markdown).write_text(markdown)
     print(markdown)
     return 0 if result.passed else 1
+
+
+def _questions(args: argparse.Namespace) -> dict[str, str]:
+    """Case id to question, for the comment's per-case table; empty when the file is missing."""
+    path = Path(args.cases) if args.cases else Settings().eval_file
+    return {c.case_id: c.question for c in load_cases(path)} if path.exists() else {}
 
 
 def _bench_retriever(name: str, embedder: HashingEmbedder, settings: Settings) -> Retriever:
@@ -196,6 +203,7 @@ def _parser() -> argparse.ArgumentParser:
     cmp_.add_argument("--head", required=True)
     cmp_.add_argument("--threshold", type=float, default=Settings().gate_threshold)
     cmp_.add_argument("--markdown", default=None, help="write the PR comment here")
+    cmp_.add_argument("--cases", default=None, help="eval set to read each case's question from")
 
     bench = sub.add_parser("bench", help="benchmark retrieval latency")
     bench.add_argument("--out", default="bench/results/retrieval.json")

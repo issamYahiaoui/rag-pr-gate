@@ -41,10 +41,32 @@ def test_compare_comment_shows_an_interval_per_metric(tmp_path: Path) -> None:
     main(["eval", "--cases", str(cases), "--out", str(base)])
     main(["eval", "--cases", str(cases), "--out", str(head), "--top-k", "1"])
     main(["compare", "--base", str(base), "--head", str(head), "--markdown", str(comment)])
-    rows = [line for line in comment.read_text().splitlines() if line.startswith("| ")][1:]
-    assert len(rows) == 4
+    lines = comment.read_text().splitlines()
+    header = lines.index("| Metric | main | this PR | Δ | 95% CI |")
+    rows = lines[header + 2 : header + 6]
+    assert all(row.startswith("| ") for row in rows)
     assert all(row.rstrip(" |").split("| ")[-1].startswith("[") for row in rows)
     assert "over 8 cases" in comment.read_text()
+
+
+def test_compare_comment_lists_changed_cases_with_questions(tmp_path: Path) -> None:
+    cases = _cases(tmp_path, 8)
+    base, head, comment = tmp_path / "b.json", tmp_path / "h.json", tmp_path / "c.md"
+    main(["eval", "--cases", str(cases), "--out", str(base)])
+    main(["eval", "--cases", str(cases), "--out", str(head), "--top-k", "1"])
+    argv = ["compare", "--base", str(base), "--head", str(head), "--markdown", str(comment)]
+    main([*argv, "--cases", str(cases)])
+    text = comment.read_text()
+    by_id = {c["case_id"]: c for c in json.loads(base.read_text())["cases"]}
+    moved = [cid for cid, c in by_id.items() if c["reciprocal_rank"] < 1.0]
+    assert moved, "with k=1 some evidence must fall out of the top k"
+    questions = {
+        json.loads(line)["id"]: json.loads(line)["question"]
+        for line in cases.read_text().splitlines()
+    }
+    for cid in moved:
+        assert f"| `{cid}` worse | {questions[cid]} |" in text
+    assert "→ not in top 1" in text
 
 
 def test_compare_fails_when_a_metric_drops(tmp_path: Path) -> None:

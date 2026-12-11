@@ -10,6 +10,7 @@ from rag_pr_gate.domain.bootstrap import (
     bootstrap_mean,
     paired_differences,
 )
+from rag_pr_gate.domain.case_changes import CaseChange, CaseScores, case_changes
 from rag_pr_gate.domain.evaluation import METRICS
 
 LABELS = {
@@ -19,8 +20,7 @@ LABELS = {
     "faithfulness": "Faithfulness",
 }
 
-CaseScores = dict[str, dict[str, float]]
-"""Case id to that case's score per metric, keyed like `METRICS`."""
+__all__ = ["LABELS", "CaseScores", "GateResult", "MetricDelta", "compare", "render_markdown"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -57,6 +57,8 @@ class GateResult:
     changed_cases: tuple[tuple[str, str], ...]
     paired_cases: int = 0
     """Cases the intervals were resampled from; 0 when no per-case scores were given."""
+    case_changes: tuple[CaseChange, ...] = ()
+    """Every case whose scores moved, with its question; empty without per-case scores."""
 
     @property
     def passed(self) -> bool:
@@ -72,11 +74,13 @@ def compare(
     *,
     base_scores: CaseScores | None = None,
     head_scores: CaseScores | None = None,
+    questions: dict[str, str] | None = None,
 ) -> GateResult:
     """`*_cases` map case id to recall@k so the comment can list cases that flipped.
 
     `*_scores` hold every metric per case; with them each delta gets a paired bootstrap
-    interval, and without a base the head value gets a plain one.
+    interval, without a base the head value gets a plain one, and with both the comment lists
+    every case that changed, with its question from `questions` (case id to question).
     """
     deltas = tuple(
         MetricDelta(
@@ -94,7 +98,12 @@ def compare(
             before, after = base_cases[cid], head_cases[cid]
             if before != after:
                 changed.append((cid, "found" if after > before else "lost"))
-    return GateResult(deltas, tuple(changed), _paired_count(base, base_scores, head_scores))
+    detail = (
+        case_changes(base_scores, head_scores, questions)
+        if base is not None and base_scores is not None and head_scores is not None
+        else ()
+    )
+    return GateResult(deltas, tuple(changed), _paired_count(base, base_scores, head_scores), detail)
 
 
 def _metric_column(metric: str, scores: CaseScores) -> dict[str, float]:
@@ -177,8 +186,41 @@ def render_markdown(result: GateResult, k: int, cases: int, commit: str = "") ->
     threshold = result.deltas[0].threshold if result.deltas else 0.0
     lines += ["", f"A drop of more than {threshold:.3f} in any metric fails the gate."]
     lines += _interval_note(result)
-    if result.changed_cases:
+    if result.case_changes:
+        lines += _case_table(result.case_changes, k)
+    elif result.changed_cases:
         lines += ["", "<details><summary>Cases whose recall changed</summary>", ""]
         lines += [f"- `{cid}`: {change}" for cid, change in result.changed_cases]
         lines += ["", "</details>"]
     return "\n".join(lines) + "\n"
+
+
+def _fmt_rank(rank: int | None, k: int) -> str:
+    return f"not in top {k}" if rank is None else str(rank)
+
+
+def _cell(text: str) -> str:
+    """Keep a question on one table row: no pipes or line breaks."""
+    return " ".join(text.split()).replace("|", "\\|")
+
+
+def _case_table(changes: tuple[CaseChange, ...], k: int) -> list[str]:
+    worse = sum(c.direction == "worse" for c in changes)
+    better = sum(c.direction == "better" for c in changes)
+    mixed = len(changes) - worse - better
+    counts = f"{worse} worse, {better} better" + (f", {mixed} mixed" if mixed else "")
+    lines = [
+        "",
+        f"<details><summary>{len(changes)} cases changed ({counts})</summary>",
+        "",
+        "Evidence rank is the position of the first retrieved passage that covers the case's "
+        "evidence.",
+        "",
+        "| Case | Question | Evidence rank, main → this PR | What changed |",
+        "|---|---|---|---|",
+    ]
+    for c in changes:
+        rank = f"{_fmt_rank(c.rank_before, k)} → {_fmt_rank(c.rank_after, k)}"
+        notes = ", ".join(c.notes()) or "rank only"
+        lines.append(f"| `{c.case_id}` {c.direction} | {_cell(c.question)} | {rank} | {notes} |")
+    return [*lines, "", "</details>"]
