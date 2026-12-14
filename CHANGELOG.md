@@ -1,3 +1,9 @@
+## [0.8.0](https://github.com/issamYahiaoui/rag-pr-gate/compare/v0.7.0...v0.8.0) (2026-12-14)
+
+### Features
+
+* **retrieval:** add a model-based reranker behind the Reranker port ([8ea08ff](https://github.com/issamYahiaoui/rag-pr-gate/commit/8ea08ffe83e5392a89cbf845ff54f023aeeba60f))
+
 ## [0.7.0](https://github.com/issamYahiaoui/rag-pr-gate/compare/v0.6.0...v0.7.0) (2026-12-11)
 
 ### Features
