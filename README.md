@@ -59,11 +59,11 @@ the table shows only the fake-model numbers.
 <!-- STATS:START -->
 | Metric | Value | How it was measured |
 |---|---|---|
-| Source lines | 2,387 Python, 837 TypeScript | `scc` over backend/src, web/app, web/components, web/lib, deploy/api/src |
-| Test lines | 1,234 Python, 180 TypeScript | `scc` over backend/tests, web/tests |
-| Tests | 137 Python, 16 web | `pytest --collect-only`, `it(` in web/tests |
+| Source lines | 2,483 Python, 837 TypeScript | `scc` over backend/src, web/app, web/components, web/lib, deploy/api/src |
+| Test lines | 1,305 Python, 180 TypeScript | `scc` over backend/tests, web/tests |
+| Tests | 150 Python, 16 web | `pytest --collect-only`, `it(` in web/tests |
 | Line coverage (Python) | 96.4% | `pytest --cov` in `make stats` |
-| Test suite wall time | 34.4 s Python, 1.8 s web | `make stats`, same machine as the benchmark |
+| Test suite wall time | 35.0 s Python, 1.4 s web | `make stats`, same machine as the benchmark |
 | Direct runtime dependencies | 14 Python, 11 web | `backend/pyproject.toml`, `web/package.json` |
 | API Docker image | 527 MB | uncompressed layer sizes from `docker history` of `rag-pr-gate-api:local` (`make image`) |
 | Recall@5 | 0.960 | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `4c41e5c` |
@@ -74,6 +74,9 @@ the table shows only the fake-model numbers.
 | Retrieval overhead, hand-rolled | p50 1.14 ms, p95 1.81 ms | latency minus the fixed embedding delay |
 | Retrieval latency, LlamaIndex | p50 8.28 ms, p95 9.73 ms | `make bench`: 200 runs after 20 warm-up, fake embedder with a fixed 5 ms delay, 170 chunks, k=5; x86_64 Linux, 4 CPUs, Python 3.12.13, commit `6086fb6`, 2026-12-01 |
 | Retrieval overhead, LlamaIndex | p50 3.28 ms, p95 4.73 ms | latency minus the fixed embedding delay |
+| Recall@5, model reranker | 0.940 | `make bench`: `gate eval --rerank model`, 50 cases, k=5, provider `fake`; commit `8ea08ff` |
+| MRR, model reranker | 0.863 | `make bench`: `gate eval --rerank model`, 50 cases, k=5, provider `fake`; commit `8ea08ff` |
+| Citation correctness, model reranker | 0.720 | `make bench`: `gate eval --rerank model`, 50 cases, k=5, provider `fake`; commit `8ea08ff` |
 
 Raw results: [`bench/results/`](bench/results/), [`stats/stats.json`](stats/stats.json). Regenerate with `make bench stats`.
 <!-- STATS:END -->
