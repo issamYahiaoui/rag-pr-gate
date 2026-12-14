@@ -25,6 +25,7 @@ STATS = ROOT / "stats" / "stats.json"
 BENCH = ROOT / "bench" / "results" / "retrieval.json"
 EVAL = ROOT / "bench" / "results" / "eval.json"
 EVAL_REAL = ROOT / "bench" / "results" / "eval-real.json"
+EVAL_RERANK = ROOT / "bench" / "results" / "eval-rerank.json"
 START, END = "<!-- STATS:START -->", "<!-- STATS:END -->"
 
 SOURCE = ["backend/src", "web/app", "web/components", "web/lib", "deploy/api/src"]
@@ -114,6 +115,21 @@ def real_eval_rows(ev: dict[str, object]) -> list[tuple[str, str, str]]:
     ]
 
 
+def rerank_eval_rows(ev: dict[str, object]) -> list[tuple[str, str, str]]:
+    """Rows for the eval with the model reranker on, written by `make bench`."""
+    m, cases = ev["metrics"], ev["cases"]
+    assert isinstance(m, dict) and isinstance(cases, list)
+    how = (
+        f"`make bench`: `gate eval --rerank model`, {len(cases)} cases, k={ev['k']}, "
+        f"provider `{ev['provider']}`; commit `{str(ev['commit'])[:7]}`"
+    )
+    return [
+        (f"Recall@{ev['k']}, model reranker", f"{m['recall_at_k']:.3f}", how),
+        ("MRR, model reranker", f"{m['mrr']:.3f}", how),
+        ("Citation correctness, model reranker", f"{m['citation_correctness']:.3f}", how),
+    ]
+
+
 def render(stats: dict[str, object]) -> str:
     bench = json.loads(BENCH.read_text())
     ev = json.loads(EVAL.read_text())
@@ -147,6 +163,8 @@ def render(stats: dict[str, object]) -> str:
         ("Retrieval latency, LlamaIndex", f"p50 {li['total']['p50_ms']:.2f} ms, p95 {li['total']['p95_ms']:.2f} ms", how_bench),
         ("Retrieval overhead, LlamaIndex", f"p50 {li['overhead']['p50_ms']:.2f} ms, p95 {li['overhead']['p95_ms']:.2f} ms", "latency minus the fixed embedding delay"),
     ]
+    if EVAL_RERANK.exists():
+        rows += rerank_eval_rows(json.loads(EVAL_RERANK.read_text()))
     if EVAL_REAL.exists():
         rows += real_eval_rows(json.loads(EVAL_REAL.read_text()))
     lines = ["| Metric | Value | How it was measured |", "|---|---|---|"]

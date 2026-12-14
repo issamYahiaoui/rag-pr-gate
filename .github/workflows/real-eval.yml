@@ -17,6 +17,14 @@ on:
       embedding_dimensions:
         description: Dimensions of the embedding model
         default: "1536"
+      reranker:
+        description: Rerank with "model" (writes eval-real-rerank.json instead of eval-real.json)
+        type: choice
+        options: [none, model]
+        default: none
+      rerank_model:
+        description: Model that grades passages when reranker is "model"
+        default: gpt-4.1-mini
 
 permissions:
   contents: write
@@ -36,6 +44,8 @@ jobs:
       GATE_JUDGE_MODEL: ${{ inputs.judge_model }}
       GATE_EMBEDDING_MODEL: ${{ inputs.embedding_model }}
       GATE_EMBEDDING_DIMENSIONS: ${{ inputs.embedding_dimensions }}
+      GATE_RERANK_MODEL: ${{ inputs.rerank_model }}
+      RERANKER: ${{ inputs.reranker }}
       PYDANTIC_AI_NO_BANNER: "1"
     steps:
       - name: Skip without an API key
@@ -55,7 +65,11 @@ jobs:
         if: steps.key.outputs.present == 'true'
         run: |
           cd backend && uv sync --frozen
-          uv run gate eval --out ../bench/results/eval-real.json
+          if [ "$RERANKER" = "model" ]; then
+            uv run gate eval --rerank model --out ../bench/results/eval-real-rerank.json
+          else
+            uv run gate eval --out ../bench/results/eval-real.json
+          fi
       - name: Re-render the README table
         if: steps.key.outputs.present == 'true'
         run: uv run --project backend python scripts/stats.py --render
@@ -64,7 +78,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add bench/results/eval-real.json README.md
+          git add bench/results/ README.md
           git diff --cached --quiet && exit 0
           git commit -m "docs(bench): publish the real-model eval for ${GITHUB_SHA::7}"
           git push origin "HEAD:${GITHUB_REF_NAME}"

@@ -26,6 +26,7 @@ gate: eval ## compare reports/head.json with reports/base.json
 bench: ## retrieval latency, eval duration; raw JSON in bench/results/
 	$(UV) gate bench --out bench/results/retrieval.json
 	$(UV) gate eval --out bench/results/eval.json
+	$(UV) gate eval --rerank model --out bench/results/eval-rerank.json
 
 image: ## build the API image that `make stats` measures
 	docker build -f backend/Dockerfile -t rag-pr-gate-api:local .

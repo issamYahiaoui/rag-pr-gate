@@ -33,6 +33,9 @@ class Settings(BaseSettings):
     top_k: int = Field(default=5, gt=0, le=50)
     candidates: int = Field(default=DEFAULT_CANDIDATES, gt=0)
     rerank: bool = False
+    # "overlap" reorders by query-term coverage; "model" asks a chat model to grade each passage.
+    reranker: Literal["overlap", "model"] = "overlap"
+    rerank_model: str = "gpt-4.1-mini"
 
     corpus_dir: Path = REPO_ROOT / "corpus"
     eval_file: Path = REPO_ROOT / "evals" / "cases.jsonl"
