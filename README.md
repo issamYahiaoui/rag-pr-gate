@@ -109,7 +109,12 @@ flowchart LR
 2. **Retrieve.** Two implementations of one `Retriever` port pass the same contract tests: a
    hand-rolled hybrid (Qdrant dense search plus in-process BM25, reciprocal rank fusion, optional
    reranker) and a LlamaIndex one (`VectorStoreIndex` plus `BM25Retriever` under
-   `QueryFusionRetriever`). Both get embeddings from the same `Embedder` port.
+   `QueryFusionRetriever`). Both get embeddings from the same `Embedder` port. The hand-rolled
+   retriever reranks its 20 fused candidates when `GATE_RERANK=true`: by query-term coverage
+   (`GATE_RERANKER=overlap`), or by a chat model that grades each passage from 0 to 10 as
+   validated structured output (`GATE_RERANKER=model`, model `GATE_RERANK_MODEL`). Ties keep
+   the fused order. Offline, a deterministic fake grades passages by matching query terms and
+   adjacent term pairs; `make bench` writes its eval to `bench/results/eval-rerank.json`.
 3. **Answer.** A Pydantic AI agent calls `search_docs`, then answers citing passages as `[n]`.
    The API streams it in the AI SDK UI message stream; the UI turns each `[n]` into a button that
    opens the passage.

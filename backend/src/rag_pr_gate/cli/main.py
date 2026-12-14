@@ -49,19 +49,26 @@ def provenance(settings: Settings) -> dict[str, object]:
         "chunker": settings.chunker,
         "chunk_size": settings.chunk_size,
     }
+    if settings.rerank:
+        data["reranker"] = settings.reranker
     if settings.provider != "fake":
-        data["models"] = {
+        models = {
             "chat": settings.chat_model,
             "judge": settings.judge_model,
             "embedding": settings.embedding_model,
         }
+        if settings.rerank and settings.reranker == "model":
+            models["reranker"] = settings.rerank_model
+        data["models"] = models
         data["date"] = datetime.now(UTC).strftime("%Y-%m-%d")
     return data
 
 
 def _settings(args: argparse.Namespace) -> Settings:
     overrides: dict[str, object] = {}
-    for key in ("retriever", "chunker", "chunk_size", "top_k"):
+    if getattr(args, "reranker", None) is not None:
+        overrides["rerank"] = True
+    for key in ("retriever", "chunker", "chunk_size", "top_k", "reranker"):
         value = getattr(args, key, None)
         if value is not None:
             overrides[key] = value
@@ -197,6 +204,12 @@ def _parser() -> argparse.ArgumentParser:
     ev.add_argument("--chunker", choices=["fixed", "markdown"])
     ev.add_argument("--chunk-size", dest="chunk_size", type=int)
     ev.add_argument("--top-k", dest="top_k", type=int)
+    ev.add_argument(
+        "--rerank",
+        dest="reranker",
+        choices=["overlap", "model"],
+        help="rerank the hand-rolled retriever's candidates (same as GATE_RERANK=true)",
+    )
 
     cmp_ = sub.add_parser("compare", help="compare a report with the base branch's report")
     cmp_.add_argument("--base", default=None, help="report from main; missing means first run")
