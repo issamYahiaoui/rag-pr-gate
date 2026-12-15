@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from rag_pr_gate.domain.bootstrap import (
@@ -20,7 +21,19 @@ LABELS = {
     "faithfulness": "Faithfulness",
 }
 
-__all__ = ["LABELS", "CaseScores", "GateResult", "MetricDelta", "compare", "render_markdown"]
+RETRIEVER_LABELS = {"handrolled": "Hand-rolled hybrid", "llamaindex": "LlamaIndex"}
+
+__all__ = [
+    "LABELS",
+    "RETRIEVER_LABELS",
+    "CaseScores",
+    "GateResult",
+    "MetricDelta",
+    "RetrieverGate",
+    "compare",
+    "render_comment",
+    "render_markdown",
+]
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,6 +76,20 @@ class GateResult:
     @property
     def passed(self) -> bool:
         return not any(d.failed for d in self.deltas)
+
+
+@dataclass(frozen=True, slots=True)
+class RetrieverGate:
+    """One retriever's gate result, with the size of the eval it came from."""
+
+    retriever: str
+    result: GateResult
+    k: int
+    cases: int
+
+    @property
+    def label(self) -> str:
+        return RETRIEVER_LABELS.get(self.retriever, self.retriever)
 
 
 def compare(
@@ -168,31 +195,57 @@ def _interval_note(result: GateResult) -> list[str]:
 
 
 def render_markdown(result: GateResult, k: int, cases: int, commit: str = "") -> str:
-    verdict = "passed" if result.passed else "failed"
-    lines = [
-        "<!-- rag-pr-gate -->",
-        f"### Retrieval gate {verdict}",
-        "",
-        f"{cases} eval cases, k={k}" + (f", commit `{commit[:7]}`" if commit else "") + ".",
-        "",
+    """The comment for a single retriever."""
+    return render_comment([RetrieverGate("", result, k, cases)], commit)
+
+
+def render_comment(gates: Sequence[RetrieverGate], commit: str = "") -> str:
+    """One sticky comment for every gated retriever: a table each, failing if any one fails.
+
+    With a single retriever the comment has no per-retriever headings.
+    """
+    if not gates:
+        raise ValueError("render_comment needs at least one retriever")
+    verdict = "passed" if all(g.result.passed for g in gates) else "failed"
+    sizes = {(g.cases, g.k) for g in gates}
+    lines = ["<!-- rag-pr-gate -->", f"### Retrieval gate {verdict}", ""]
+    summary = f"{gates[0].cases} eval cases, k={gates[0].k}" if len(sizes) == 1 else ""
+    if len(gates) > 1:
+        names = ", ".join(g.label for g in gates)
+        summary = f"{summary}, " if summary else ""
+        summary += f"{len(gates)} retrievers ({names})"
+    lines.append(summary + (f", commit `{commit[:7]}`" if commit else "") + ".")
+    for gate in gates:
+        if len(gates) > 1:
+            lines += ["", f"#### {gate.label}: {'passed' if gate.result.passed else 'failed'}"]
+            if len(sizes) > 1:
+                lines += ["", f"{gate.cases} eval cases, k={gate.k}."]
+        lines += ["", *_metric_table(gate.result)]
+        if gate.result.case_changes:
+            lines += _case_table(gate.result.case_changes, gate.k)
+        elif gate.result.changed_cases:
+            lines += ["", "<details><summary>Cases whose recall changed</summary>", ""]
+            lines += [f"- `{cid}`: {change}" for cid, change in gate.result.changed_cases]
+            lines += ["", "</details>"]
+    threshold = gates[0].result.deltas[0].threshold if gates[0].result.deltas else 0.0
+    scope = "any metric of any retriever" if len(gates) > 1 else "any metric"
+    lines += ["", f"A drop of more than {threshold:.3f} in {scope} fails the gate."]
+    lines += _interval_note(
+        next((g.result for g in gates if g.result.paired_cases), gates[0].result)
+    )
+    return "\n".join(lines) + "\n"
+
+
+def _metric_table(result: GateResult) -> list[str]:
+    return [
         "| Metric | main | this PR | Δ | 95% CI |",
         "|---|---:|---:|---:|---:|",
+        *(
+            f"| {LABELS[d.metric]} | {_fmt(d.base)} | {_fmt(d.head)} | {_fmt_delta(d)} "
+            f"| {_fmt_interval(d)} |"
+            for d in result.deltas
+        ),
     ]
-    lines += [
-        f"| {LABELS[d.metric]} | {_fmt(d.base)} | {_fmt(d.head)} | {_fmt_delta(d)} "
-        f"| {_fmt_interval(d)} |"
-        for d in result.deltas
-    ]
-    threshold = result.deltas[0].threshold if result.deltas else 0.0
-    lines += ["", f"A drop of more than {threshold:.3f} in any metric fails the gate."]
-    lines += _interval_note(result)
-    if result.case_changes:
-        lines += _case_table(result.case_changes, k)
-    elif result.changed_cases:
-        lines += ["", "<details><summary>Cases whose recall changed</summary>", ""]
-        lines += [f"- `{cid}`: {change}" for cid, change in result.changed_cases]
-        lines += ["", "</details>"]
-    return "\n".join(lines) + "\n"
 
 
 def _fmt_rank(rank: int | None, k: int) -> str:

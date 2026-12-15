@@ -16,6 +16,14 @@ drop beyond `GATE_GATE_THRESHOLD` (0.02). The workflow evaluates the PR head and
 in a worktree, each with its own corpus and eval set. Swapping to the Action later is a workflow
 change only.
 
+Both retrievers are gated, in one comment. They share the chunkers, the corpus, the eval set and
+the domain scoring, so a change aimed at one can quietly move the other. `gate compare` takes
+one `--head` report per retriever and any number of `--base` reports, and pairs them by the
+`retriever` field each report records, not by argument order. The comment gets one table per
+retriever under its own heading, and the gate fails if any metric of any retriever drops beyond
+the threshold. A retriever with no base report is a first run, as before. Two LlamaIndex
+evals add about ten seconds to the job on the offline fakes.
+
 Each delta in the comment carries a 95% bootstrap interval: the case ids both reports share are
 resampled 2000 times with a fixed seed, and the interval is the 2.5th to 97.5th percentile of
 the mean per-case difference. Pairing the cases removes the variance that comes from how hard

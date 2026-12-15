@@ -13,7 +13,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from rag_pr_gate.adapters import telemetry
-from rag_pr_gate.adapters.eval_files import load_cases, read_report, write_json
+from rag_pr_gate.adapters.eval_files import ReportIn, load_cases, read_report, write_json
 from rag_pr_gate.adapters.fake_embedder import HashingEmbedder
 from rag_pr_gate.adapters.hybrid_retriever import HandRolledHybridRetriever
 from rag_pr_gate.adapters.llamaindex_retriever import LlamaIndexRetriever
@@ -25,7 +25,7 @@ from rag_pr_gate.application.ports import Retriever
 from rag_pr_gate.bootstrap import build_container, chunker_for
 from rag_pr_gate.config import Settings
 from rag_pr_gate.domain.budget import BudgetExceededError
-from rag_pr_gate.domain.gate import compare, render_markdown
+from rag_pr_gate.domain.gate import RetrieverGate, compare, render_comment
 
 os.environ.setdefault("PYDANTIC_AI_NO_BANNER", "1")
 
@@ -100,23 +100,36 @@ async def _eval(args: argparse.Namespace) -> int:
 
 
 def _compare(args: argparse.Namespace) -> int:
-    head = read_report(Path(args.head))
-    base = read_report(Path(args.base)) if args.base and Path(args.base).exists() else None
+    heads = [read_report(Path(p)) for p in args.head]
+    bases = {r.retriever: r for r in (read_report(Path(p)) for p in args.base if Path(p).exists())}
+    names = [h.retriever for h in heads]
+    if len(set(names)) != len(names):
+        print(f"gate: one --head report per retriever, got {', '.join(names)}", file=sys.stderr)
+        return 2
+    questions = _questions(args)
+    gates = [_gate(bases.get(head.retriever), head, args.threshold, questions) for head in heads]
+    markdown = render_comment(gates, git_commit())
+    if args.markdown:
+        Path(args.markdown).write_text(markdown)
+    print(markdown)
+    return 0 if all(g.result.passed for g in gates) else 1
+
+
+def _gate(
+    base: ReportIn | None, head: ReportIn, threshold: float, questions: dict[str, str]
+) -> RetrieverGate:
+    """Compare one retriever's report with the same retriever's report on main, if any."""
     result = compare(
         base.metrics if base else None,
         head.metrics,
-        args.threshold,
+        threshold,
         base.case_recall() if base else None,
         head.case_recall(),
         base_scores=base.case_scores() if base else None,
         head_scores=head.case_scores(),
-        questions=_questions(args),
+        questions=questions,
     )
-    markdown = render_markdown(result, head.k, len(head.cases), git_commit())
-    if args.markdown:
-        Path(args.markdown).write_text(markdown)
-    print(markdown)
-    return 0 if result.passed else 1
+    return RetrieverGate(head.retriever, result, head.k, len(head.cases))
 
 
 def _questions(args: argparse.Namespace) -> dict[str, str]:
@@ -211,9 +224,18 @@ def _parser() -> argparse.ArgumentParser:
         help="rerank the hand-rolled retriever's candidates (same as GATE_RERANK=true)",
     )
 
-    cmp_ = sub.add_parser("compare", help="compare a report with the base branch's report")
-    cmp_.add_argument("--base", default=None, help="report from main; missing means first run")
-    cmp_.add_argument("--head", required=True)
+    cmp_ = sub.add_parser(
+        "compare", help="compare reports with the base branch's reports, one per retriever"
+    )
+    cmp_.add_argument(
+        "--base",
+        action="append",
+        default=[],
+        help="report from main, repeatable; paired with --head by retriever; missing: first run",
+    )
+    cmp_.add_argument(
+        "--head", action="append", required=True, help="report from this PR, one per retriever"
+    )
     cmp_.add_argument("--threshold", type=float, default=Settings().gate_threshold)
     cmp_.add_argument("--markdown", default=None, help="write the PR comment here")
     cmp_.add_argument("--cases", default=None, help="eval set to read each case's question from")
