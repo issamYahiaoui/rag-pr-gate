@@ -1,5 +1,12 @@
 from rag_pr_gate.domain.evaluation import METRICS
-from rag_pr_gate.domain.gate import CaseScores, GateResult, compare, render_markdown
+from rag_pr_gate.domain.gate import (
+    CaseScores,
+    GateResult,
+    RetrieverGate,
+    compare,
+    render_comment,
+    render_markdown,
+)
 
 BASE = {"recall_at_k": 0.8, "mrr": 0.6, "citation_correctness": 0.7, "faithfulness": 0.9}
 
@@ -110,3 +117,48 @@ def test_without_per_case_scores_the_interval_is_not_shown() -> None:
     text = render_markdown(compare(BASE, BASE, 0.02), k=5, cases=2)
     assert "| n/a |" in text
     assert "95% CI:" not in text
+
+
+def _two_retrievers(llamaindex_head: dict[str, float]) -> list[RetrieverGate]:
+    return [
+        RetrieverGate("handrolled", compare(BASE, BASE, 0.02), k=5, cases=50),
+        RetrieverGate("llamaindex", compare(BASE, llamaindex_head, 0.02), k=5, cases=50),
+    ]
+
+
+def test_comment_has_one_table_per_retriever() -> None:
+    text = render_comment(_two_retrievers(BASE))
+    assert "### Retrieval gate passed" in text
+    assert "50 eval cases, k=5, 2 retrievers (Hand-rolled hybrid, LlamaIndex)." in text
+    assert "#### Hand-rolled hybrid: passed" in text
+    assert "#### LlamaIndex: passed" in text
+    assert text.count("| Metric | main | this PR | Δ | 95% CI |") == 2
+    assert text.index("#### Hand-rolled hybrid") < text.index("#### LlamaIndex")
+    assert "in any metric of any retriever fails the gate" in text
+
+
+def test_one_retriever_dropping_fails_the_whole_comment() -> None:
+    text = render_comment(_two_retrievers(BASE | {"mrr": 0.5}))
+    assert "### Retrieval gate failed" in text
+    assert "#### Hand-rolled hybrid: passed" in text
+    assert "#### LlamaIndex: failed" in text
+    llamaindex = text[text.index("#### LlamaIndex") :]
+    assert "| MRR | 0.600 | 0.500 | -0.100 ❌ |" in llamaindex
+    assert "❌" not in text[: text.index("#### LlamaIndex")]
+
+
+def test_retrievers_with_different_eval_sizes_state_each_size() -> None:
+    gates = [
+        RetrieverGate("handrolled", compare(BASE, BASE, 0.02), k=5, cases=50),
+        RetrieverGate("llamaindex", compare(BASE, BASE, 0.02), k=3, cases=50),
+    ]
+    text = render_comment(gates)
+    assert "50 eval cases, k=5." in text
+    assert "50 eval cases, k=3." in text
+
+
+def test_a_single_retriever_comment_has_no_retriever_headings() -> None:
+    gate = RetrieverGate("handrolled", compare(BASE, BASE, 0.02), k=5, cases=50)
+    text = render_comment([gate])
+    assert "####" not in text
+    assert text == render_markdown(gate.result, k=5, cases=50)

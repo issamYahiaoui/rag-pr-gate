@@ -105,6 +105,61 @@ def test_compare_fails_when_a_metric_drops(tmp_path: Path) -> None:
     assert main(["compare", "--base", str(tmp_path / "missing.json"), "--head", str(bad)]) == 0
 
 
+def test_compare_gates_both_retrievers_in_one_comment(tmp_path: Path) -> None:
+    cases = _cases(tmp_path, 8)
+    reports: dict[str, Path] = {}
+    for side, top_k in (("base", "5"), ("head", "1")):
+        for retriever in ("handrolled", "llamaindex"):
+            # Only the hand-rolled retriever gets worse on this "PR".
+            k = top_k if retriever == "handrolled" else "5"
+            out = tmp_path / f"{side}-{retriever}.json"
+            argv = ["eval", "--cases", str(cases), "--retriever", retriever, "--top-k", k]
+            assert main([*argv, "--out", str(out)]) == 0
+            reports[f"{side}-{retriever}"] = out
+    comment = tmp_path / "c.md"
+    argv = [
+        "compare",
+        # Bases in the opposite order: reports pair by retriever, not by position.
+        *("--base", str(reports["base-llamaindex"])),
+        *("--base", str(reports["base-handrolled"])),
+        *("--head", str(reports["head-handrolled"])),
+        *("--head", str(reports["head-llamaindex"])),
+        *("--markdown", str(comment), "--cases", str(cases)),
+    ]
+    assert main(argv) == 1
+    text = comment.read_text()
+    assert "### Retrieval gate failed" in text
+    assert "#### Hand-rolled hybrid: failed" in text
+    assert "#### LlamaIndex: passed" in text
+    assert text.count("| Metric | main | this PR | Δ | 95% CI |") == 2
+    llamaindex = text[text.index("#### LlamaIndex") :]
+    assert "| Recall@k | " in llamaindex
+    assert "+0.000 |" in llamaindex
+    assert "cases changed" not in llamaindex
+
+
+def test_compare_treats_a_retriever_missing_on_main_as_a_first_run(tmp_path: Path) -> None:
+    cases = _cases(tmp_path, 4)
+    base, head_h, head_l = tmp_path / "b.json", tmp_path / "h.json", tmp_path / "l.json"
+    main(["eval", "--cases", str(cases), "--out", str(base)])
+    main(["eval", "--cases", str(cases), "--out", str(head_h)])
+    main(["eval", "--cases", str(cases), "--retriever", "llamaindex", "--out", str(head_l)])
+    comment = tmp_path / "c.md"
+    argv = ["compare", "--base", str(base), "--head", str(head_h), "--head", str(head_l)]
+    assert main([*argv, "--markdown", str(comment)]) == 0
+    llamaindex = comment.read_text()[comment.read_text().index("#### LlamaIndex") :]
+    assert "| new |" in llamaindex
+
+
+def test_compare_refuses_two_reports_of_one_retriever(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    head = tmp_path / "h.json"
+    main(["eval", "--cases", str(_cases(tmp_path, 2)), "--out", str(head)])
+    assert main(["compare", "--head", str(head), "--head", str(head)]) == 2
+    assert "one --head report per retriever" in capsys.readouterr().err
+
+
 def test_bench_reports_percentiles_for_both_retrievers(tmp_path: Path) -> None:
     out = tmp_path / "bench.json"
     assert (
