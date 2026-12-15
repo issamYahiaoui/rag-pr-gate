@@ -20,8 +20,13 @@ typecheck:
 eval: ## run the eval set and write reports/head.json
 	$(UV) gate eval --out reports/head.json
 
-gate: eval ## compare reports/head.json with reports/base.json
-	$(UV) gate compare --base reports/base.json --head reports/head.json --markdown reports/comment.md
+gate: ## eval both retrievers, then compare with reports/base-<retriever>.json as CI does
+	$(UV) gate eval --retriever handrolled --out reports/head-handrolled.json
+	$(UV) gate eval --retriever llamaindex --out reports/head-llamaindex.json
+	$(UV) gate compare \
+	  --base reports/base-handrolled.json --head reports/head-handrolled.json \
+	  --base reports/base-llamaindex.json --head reports/head-llamaindex.json \
+	  --cases evals/cases.jsonl --markdown reports/comment.md
 
 bench: ## retrieval latency, eval duration; raw JSON in bench/results/
 	$(UV) gate bench --out bench/results/retrieval.json

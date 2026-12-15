@@ -1,4 +1,5 @@
-# The retrieval gate: run the eval on this PR and on its base, post the diff, fail on a drop.
+# The retrieval gate: run the eval for both retrievers on this PR and on its base, post the diff
+# for each in one comment, and fail if either drops.
 name: Retrieval gate
 
 on:
@@ -24,6 +25,7 @@ jobs:
     env:
       GATE_PROVIDER: fake
       PYDANTIC_AI_NO_BANNER: "1"
+      RETRIEVERS: handrolled llamaindex
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
@@ -31,13 +33,17 @@ jobs:
       - name: Eval this PR
         run: |
           cd backend && uv sync --frozen
-          uv run gate eval --out ../reports/head.json
+          for r in $RETRIEVERS; do
+            uv run gate eval --retriever "$r" --out "../reports/head-$r.json"
+          done
       - name: Eval the base branch
         run: |
           git worktree add ../base ${{ github.event.pull_request.base.sha }}
           if [ -f ../base/backend/src/rag_pr_gate/cli/main.py ]; then
             cd ../base/backend && uv sync --frozen
-            uv run gate eval --out "$GITHUB_WORKSPACE/reports/base.json"
+            for r in $RETRIEVERS; do
+              uv run gate eval --retriever "$r" --out "$GITHUB_WORKSPACE/reports/base-$r.json"
+            done
           else
             echo "::notice::Base has no gate yet; this run sets the baseline."
           fi
@@ -45,7 +51,11 @@ jobs:
         id: compare
         run: |
           set +e
-          uv run --project backend gate compare --base reports/base.json --head reports/head.json \
+          args=()
+          for r in $RETRIEVERS; do
+            args+=(--base "reports/base-$r.json" --head "reports/head-$r.json")
+          done
+          uv run --project backend gate compare "${args[@]}" \
             --cases evals/cases.jsonl --markdown reports/comment.md
           echo "status=$?" >> "$GITHUB_OUTPUT"
           cat reports/comment.md >> "$GITHUB_STEP_SUMMARY"
