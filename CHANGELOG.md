@@ -1,3 +1,9 @@
+## [0.10.0](https://github.com/issamYahiaoui/rag-pr-gate/compare/v0.9.0...v0.10.0) (2026-12-16)
+
+### Features
+
+* **llamaindex:** store the LlamaIndex retriever's vectors in Qdrant ([63833ac](https://github.com/issamYahiaoui/rag-pr-gate/commit/63833ac52961b7ce301f201f81e30ea914eed41c))
+
 ## [0.9.0](https://github.com/issamYahiaoui/rag-pr-gate/compare/v0.8.0...v0.9.0) (2026-12-15)
 
 ### Features
