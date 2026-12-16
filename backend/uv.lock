@@ -1703,6 +1703,20 @@ wheels = [
 ]
 
 [[package]]
+name = "llama-index-vector-stores-qdrant"
+version = "0.11.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "grpcio" },
+    { name = "llama-index-core" },
+    { name = "qdrant-client" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/df/ff/648de6aa127d6cc902a32597620e81a8c077adbe26d1f05a8a4dbf22dbc8/llama_index_vector_stores_qdrant-0.11.0.tar.gz", hash = "sha256:0a8abae01901fb8f42bfe2cc2edaa99cea834c05b2a943b1c255e8e9d620c1b4", size = 14776, upload-time = "2026-11-14T02:39:04.829Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/85/7b/a1112df3c3b1787ea2c8945513b2bafad8a79ce4d0dcd34a8c876821abb9/llama_index_vector_stores_qdrant-0.11.0-py3-none-any.whl", hash = "sha256:d43fc49c1ab1cc6d51547f933adb1e6e88b3ef7d1639deab1674e34d0bdb56d2", size = 15053, upload-time = "2026-11-14T02:39:03.919Z" },
+]
+
+[[package]]
 name = "llama-index-workflows"
 version = "2.26.1"
 source = { registry = "https://pypi.org/simple" }
@@ -3082,6 +3096,7 @@ dependencies = [
     { name = "httpx2" },
     { name = "llama-index-core" },
     { name = "llama-index-retrievers-bm25" },
+    { name = "llama-index-vector-stores-qdrant" },
     { name = "opentelemetry-exporter-otlp-proto-http" },
     { name = "opentelemetry-instrumentation-fastapi" },
     { name = "opentelemetry-sdk" },
@@ -3116,6 +3131,7 @@ requires-dist = [
     { name = "httpx2", specifier = ">=2.17.0" },
     { name = "llama-index-core", specifier = ">=0.14.26" },
     { name = "llama-index-retrievers-bm25", specifier = ">=0.9.0" },
+    { name = "llama-index-vector-stores-qdrant", specifier = ">=0.11.0" },
     { name = "opentelemetry-exporter-otlp-proto-http", specifier = ">=1.45" },
     { name = "opentelemetry-instrumentation-fastapi", specifier = ">=0.66b3" },
     { name = "opentelemetry-sdk", specifier = ">=1.45" },

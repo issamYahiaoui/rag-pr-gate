@@ -11,8 +11,16 @@ from rag_pr_gate.domain.models import Chunk, ScoredChunk
 _NAMESPACE = uuid.UUID("6f1c1d8e-6c1b-4f8e-9d55-1a3f0b2c9e77")
 
 
-def _point_id(chunk_id: str) -> str:
+def point_id(chunk_id: str) -> str:
+    """Qdrant ids are UUIDs or integers; chunk ids are `path#n`, so derive a stable UUID."""
     return str(uuid.uuid5(_NAMESPACE, chunk_id))
+
+
+def open_client(location: str) -> AsyncQdrantClient:
+    """`:memory:` runs Qdrant in-process; anything else is a server URL."""
+    if location == ":memory:":
+        return AsyncQdrantClient(location=":memory:")
+    return AsyncQdrantClient(url=location)
 
 
 def _to_payload(chunk: Chunk) -> dict[str, object]:
@@ -46,12 +54,7 @@ class QdrantVectorStore:
 
     @classmethod
     def connect(cls, location: str, collection: str, dimensions: int) -> QdrantVectorStore:
-        client = (
-            AsyncQdrantClient(location=":memory:")
-            if location == ":memory:"
-            else AsyncQdrantClient(url=location)
-        )
-        return cls(client, collection, dimensions)
+        return cls(open_client(location), collection, dimensions)
 
     async def _ensure(self) -> None:
         if not await self._client.collection_exists(self._collection):
@@ -70,7 +73,7 @@ class QdrantVectorStore:
     async def upsert(self, chunks: list[Chunk], vectors: list[list[float]]) -> None:
         await self._ensure()
         points = [
-            models.PointStruct(id=_point_id(c.chunk_id), vector=v, payload=_to_payload(c))
+            models.PointStruct(id=point_id(c.chunk_id), vector=v, payload=_to_payload(c))
             for c, v in zip(chunks, vectors, strict=True)
         ]
         for i in range(0, len(points), 256):

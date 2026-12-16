@@ -17,7 +17,7 @@ from rag_pr_gate.adapters.eval_files import ReportIn, load_cases, read_report, w
 from rag_pr_gate.adapters.fake_embedder import HashingEmbedder
 from rag_pr_gate.adapters.hybrid_retriever import HandRolledHybridRetriever
 from rag_pr_gate.adapters.llamaindex_retriever import LlamaIndexRetriever
-from rag_pr_gate.adapters.qdrant_store import QdrantVectorStore
+from rag_pr_gate.adapters.qdrant_store import QdrantVectorStore, open_client
 from rag_pr_gate.application.bench import measure_retrieval, percentile_stats
 from rag_pr_gate.application.evaluate import RunEval
 from rag_pr_gate.application.ingest import IngestCorpus, chunk_documents
@@ -140,7 +140,8 @@ def _questions(args: argparse.Namespace) -> dict[str, str]:
 
 def _bench_retriever(name: str, embedder: HashingEmbedder, settings: Settings) -> Retriever:
     if name == "llamaindex":
-        return LlamaIndexRetriever(embedder, candidates=settings.candidates)
+        client = open_client(":memory:")
+        return LlamaIndexRetriever(embedder, client, "bench", candidates=settings.candidates)
     store = QdrantVectorStore.connect(":memory:", "bench", embedder.dimensions)
     return HandRolledHybridRetriever(embedder, store, candidates=settings.candidates)
 

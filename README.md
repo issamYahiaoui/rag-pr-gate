@@ -59,24 +59,24 @@ the table shows only the fake-model numbers.
 <!-- STATS:START -->
 | Metric | Value | How it was measured |
 |---|---|---|
-| Source lines | 2,557 Python, 837 TypeScript | `scc` over backend/src, web/app, web/components, web/lib, deploy/api/src |
-| Test lines | 1,394 Python, 180 TypeScript | `scc` over backend/tests, web/tests |
-| Tests | 157 Python, 16 web | `pytest --collect-only`, `it(` in web/tests |
+| Source lines | 2,619 Python, 837 TypeScript | `scc` over backend/src, web/app, web/components, web/lib, deploy/api/src |
+| Test lines | 1,417 Python, 180 TypeScript | `scc` over backend/tests, web/tests |
+| Tests | 160 Python, 16 web | `pytest --collect-only`, `it(` in web/tests |
 | Line coverage (Python) | 96.5% | `pytest --cov` in `make stats` |
-| Test suite wall time | 43.7 s Python, 1.8 s web | `make stats`, same machine as the benchmark |
-| Direct runtime dependencies | 14 Python, 11 web | `backend/pyproject.toml`, `web/package.json` |
+| Test suite wall time | 40.6 s Python, 1.8 s web | `make stats`, same machine as the benchmark |
+| Direct runtime dependencies | 15 Python, 11 web | `backend/pyproject.toml`, `web/package.json` |
 | API Docker image | 527 MB | uncompressed layer sizes from `docker history` of `rag-pr-gate-api:local` (`make image`) |
-| Recall@5 | 0.960 | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `4c41e5c` |
-| MRR | 0.792 | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `4c41e5c` |
-| Citation correctness | 0.680 | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `4c41e5c` |
-| Eval duration | 0.6 s | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `4c41e5c` |
-| Retrieval latency, hand-rolled | p50 6.14 ms, p95 6.82 ms | `make bench`: 200 runs after 20 warm-up, fake embedder with a fixed 5 ms delay, 170 chunks, k=5; x86_64 Linux, 4 CPUs, Python 3.12.13, commit `6086fb6`, 2026-12-01 |
-| Retrieval overhead, hand-rolled | p50 1.14 ms, p95 1.81 ms | latency minus the fixed embedding delay |
-| Retrieval latency, LlamaIndex | p50 8.28 ms, p95 9.73 ms | `make bench`: 200 runs after 20 warm-up, fake embedder with a fixed 5 ms delay, 170 chunks, k=5; x86_64 Linux, 4 CPUs, Python 3.12.13, commit `6086fb6`, 2026-12-01 |
-| Retrieval overhead, LlamaIndex | p50 3.28 ms, p95 4.73 ms | latency minus the fixed embedding delay |
-| Recall@5, model reranker | 0.940 | `make bench`: `gate eval --rerank model`, 50 cases, k=5, provider `fake`; commit `8ea08ff` |
-| MRR, model reranker | 0.863 | `make bench`: `gate eval --rerank model`, 50 cases, k=5, provider `fake`; commit `8ea08ff` |
-| Citation correctness, model reranker | 0.720 | `make bench`: `gate eval --rerank model`, 50 cases, k=5, provider `fake`; commit `8ea08ff` |
+| Recall@5 | 0.960 | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `4ad5528` |
+| MRR | 0.792 | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `4ad5528` |
+| Citation correctness | 0.680 | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `4ad5528` |
+| Eval duration | 0.5 s | `make bench`: 50 cases, k=5, provider `fake`, markdown chunker; commit `4ad5528` |
+| Retrieval latency, hand-rolled | p50 6.24 ms, p95 6.67 ms | `make bench`: 200 runs after 20 warm-up, fake embedder with a fixed 5 ms delay, 170 chunks, k=5; x86_64 Linux, 4 CPUs, Python 3.12.3, commit `4ad5528`, 2026-12-16 |
+| Retrieval overhead, hand-rolled | p50 1.24 ms, p95 1.67 ms | latency minus the fixed embedding delay |
+| Retrieval latency, LlamaIndex | p50 7.78 ms, p95 8.30 ms | `make bench`: 200 runs after 20 warm-up, fake embedder with a fixed 5 ms delay, 170 chunks, k=5; x86_64 Linux, 4 CPUs, Python 3.12.3, commit `4ad5528`, 2026-12-16 |
+| Retrieval overhead, LlamaIndex | p50 2.78 ms, p95 3.30 ms | latency minus the fixed embedding delay |
+| Recall@5, model reranker | 0.940 | `make bench`: `gate eval --rerank model`, 50 cases, k=5, provider `fake`; commit `4ad5528` |
+| MRR, model reranker | 0.863 | `make bench`: `gate eval --rerank model`, 50 cases, k=5, provider `fake`; commit `4ad5528` |
+| Citation correctness, model reranker | 0.720 | `make bench`: `gate eval --rerank model`, 50 cases, k=5, provider `fake`; commit `4ad5528` |
 
 Raw results: [`bench/results/`](bench/results/), [`stats/stats.json`](stats/stats.json). Regenerate with `make bench stats`.
 <!-- STATS:END -->
@@ -97,6 +97,8 @@ flowchart LR
   end
   Q --> H
   B --> H
+  Q --> L
+  B --> L
   U[Next.js chat<br/>useChat] -- "AI SDK UI stream" --> A[Pydantic AI agent<br/>tool: search_docs]
   A --> H
   A -- "answer with [n]" --> U
@@ -111,8 +113,10 @@ flowchart LR
    offsets in the source document.
 2. **Retrieve.** Two implementations of one `Retriever` port pass the same contract tests: a
    hand-rolled hybrid (Qdrant dense search plus in-process BM25, reciprocal rank fusion, optional
-   reranker) and a LlamaIndex one (`VectorStoreIndex` plus `BM25Retriever` under
-   `QueryFusionRetriever`). Both get embeddings from the same `Embedder` port. The hand-rolled
+   reranker) and a LlamaIndex one (`VectorStoreIndex` on LlamaIndex's `QdrantVectorStore` plus
+   `BM25Retriever` under `QueryFusionRetriever`). Both keep their vectors on the same Qdrant
+   (`GATE_QDRANT_URL`), each in its own collection (`GATE_COLLECTION` and
+   `<GATE_COLLECTION>-llamaindex`), and both get embeddings from the same `Embedder` port. The hand-rolled
    retriever reranks its 20 fused candidates when `GATE_RERANK=true`: by query-term coverage
    (`GATE_RERANKER=overlap`), or by a chat model that grades each passage from 0 to 10 as
    validated structured output (`GATE_RERANKER=model`, model `GATE_RERANK_MODEL`). Ties keep
@@ -223,8 +227,9 @@ first token, LLM call duration, tokens, chat errors, and eval scores over time f
 - **Fakes first.** CI needs no keys. The cost: the fake answerer is extractive, so its
   faithfulness is near 1 by construction and only the LLM judge with a real model makes that
   metric informative.
-- **BM25 in memory.** Simple and fast at this corpus size (170 chunks); it is rebuilt from Qdrant
-  payloads on restart. It will not scale to millions of chunks.
+- **BM25 in memory.** Simple and fast at this corpus size (170 chunks); both retrievers rebuild
+  it from their Qdrant collection on restart (`restore()`). It will not scale to millions of
+  chunks.
 - **Local gate script instead of a shared Action** ([ADR 5](docs/adr/0005-gate-and-releases.md)),
   with the same output shape, until `agent-trajectory-evals` publishes its Action.
 - **A two-stage API image.** uv resolves the virtualenv in a builder stage with its download
@@ -251,7 +256,7 @@ own service.
 
 - You need a RAG product: there is no multi-tenancy, no document permissions and no agentic
   multi-hop retrieval, by design.
-- Your corpus is large: BM25 is in-process and the LlamaIndex retriever keeps its index in memory.
+- Your corpus is large: both retrievers keep a BM25 index in process beside their Qdrant vectors.
 - You need non-English retrieval: the tokenizer, stopwords and plural folding are English-only.
 - You want a model-quality number without keys: the offline numbers measure retrieval logic;
   answer quality needs a real model.
