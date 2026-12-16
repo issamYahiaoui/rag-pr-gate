@@ -21,7 +21,7 @@ from rag_pr_gate.adapters.loaders import DirectorySource
 from rag_pr_gate.adapters.model_reranker import ModelReranker, fake_rerank_model
 from rag_pr_gate.adapters.overlap_reranker import OverlapReranker
 from rag_pr_gate.adapters.pydantic_ai_embedder import OpenAICompatibleEmbedder
-from rag_pr_gate.adapters.qdrant_store import QdrantVectorStore
+from rag_pr_gate.adapters.qdrant_store import QdrantVectorStore, open_client
 from rag_pr_gate.adapters.rag_agent import PydanticAIAnswerer, build_rag_agent
 from rag_pr_gate.adapters.spend_ledger import InMemorySpendLedger, JsonFileSpendLedger
 from rag_pr_gate.application.budget import BudgetGuard
@@ -97,7 +97,10 @@ def _reranker(settings: Settings, guard: BudgetGuard | None) -> Reranker | None:
 
 def _retriever(settings: Settings, embedder: Embedder, guard: BudgetGuard | None) -> Retriever:
     if settings.retriever == "llamaindex":
-        return LlamaIndexRetriever(embedder, candidates=settings.candidates)
+        # Same Qdrant as the hand-rolled retriever, in a collection of its own.
+        client = open_client(settings.qdrant_url)
+        collection = f"{settings.collection}-llamaindex"
+        return LlamaIndexRetriever(embedder, client, collection, candidates=settings.candidates)
     store = QdrantVectorStore.connect(settings.qdrant_url, settings.collection, embedder.dimensions)
     reranker = _reranker(settings, guard)
     return HandRolledHybridRetriever(embedder, store, reranker, candidates=settings.candidates)

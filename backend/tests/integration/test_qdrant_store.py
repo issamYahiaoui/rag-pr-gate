@@ -1,7 +1,8 @@
 from rag_pr_gate.adapters.fake_embedder import HashingEmbedder
 from rag_pr_gate.adapters.hybrid_retriever import HandRolledHybridRetriever
+from rag_pr_gate.adapters.llamaindex_retriever import LlamaIndexRetriever
 from rag_pr_gate.adapters.overlap_reranker import OverlapReranker
-from rag_pr_gate.adapters.qdrant_store import QdrantVectorStore
+from rag_pr_gate.adapters.qdrant_store import QdrantVectorStore, open_client
 from rag_pr_gate.domain.models import Chunk, ScoredChunk
 
 CHUNKS = [
@@ -28,6 +29,34 @@ async def test_hybrid_restore_rebuilds_bm25_from_the_store() -> None:
     fresh = HandRolledHybridRetriever(embedder, store)
     assert await fresh.restore() == 3
     assert fresh.get("a.md#2") == CHUNKS[2]
+
+
+async def test_llamaindex_restore_reads_its_index_back_from_qdrant() -> None:
+    embedder = HashingEmbedder()
+    client = open_client(":memory:")
+    await LlamaIndexRetriever(embedder, client, "li").index(CHUNKS)
+    fresh = LlamaIndexRetriever(embedder, client, "li")
+    assert await fresh.restore() == 3
+    assert fresh.get("a.md#2") == CHUNKS[2]
+    hits = await fresh.retrieve("gamma delta", 1)
+    assert hits[0].chunk == CHUNKS[1]
+
+
+async def test_llamaindex_restore_of_a_missing_collection_is_empty() -> None:
+    fresh = LlamaIndexRetriever(HashingEmbedder(), open_client(":memory:"), "none")
+    assert await fresh.restore() == 0
+    assert await fresh.retrieve("anything", 3) == []
+
+
+async def test_both_retrievers_share_one_qdrant_in_separate_collections() -> None:
+    embedder = HashingEmbedder()
+    client = open_client(":memory:")
+    store = QdrantVectorStore(client, "c", embedder.dimensions)
+    await HandRolledHybridRetriever(embedder, store).index(CHUNKS)
+    await LlamaIndexRetriever(embedder, client, "c-llamaindex").index(CHUNKS[:1])
+    assert len(await store.all_chunks()) == 3
+    collections = {c.name for c in (await client.get_collections()).collections}
+    assert collections == {"c", "c-llamaindex"}
 
 
 async def test_reranker_orders_by_query_coverage() -> None:

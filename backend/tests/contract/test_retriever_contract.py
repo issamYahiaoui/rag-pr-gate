@@ -1,4 +1,4 @@
-"""Both retrievers, with and without a reranker, must pass the same contract."""
+"""Both retrievers, each backed by Qdrant, with and without a reranker, pass the same contract."""
 
 from collections.abc import Callable
 
@@ -8,7 +8,7 @@ from rag_pr_gate.adapters.fake_embedder import HashingEmbedder
 from rag_pr_gate.adapters.hybrid_retriever import HandRolledHybridRetriever
 from rag_pr_gate.adapters.llamaindex_retriever import LlamaIndexRetriever
 from rag_pr_gate.adapters.model_reranker import ModelReranker, fake_rerank_model
-from rag_pr_gate.adapters.qdrant_store import QdrantVectorStore
+from rag_pr_gate.adapters.qdrant_store import QdrantVectorStore, open_client
 from rag_pr_gate.application.ports import Retriever
 from rag_pr_gate.domain.models import Chunk
 
@@ -35,7 +35,7 @@ def handrolled_model_rerank() -> Retriever:
 
 
 def llamaindex() -> Retriever:
-    return LlamaIndexRetriever(HashingEmbedder())
+    return LlamaIndexRetriever(HashingEmbedder(), open_client(":memory:"), "t")
 
 
 FACTORIES = pytest.mark.parametrize(
