@@ -1,8 +1,8 @@
 {
   "schema_version": "1",
-  "commit": "6086fb65b3544f2cb9e5ede7fdf90f1979c64a57",
-  "date": "2026-12-01",
-  "machine": "x86_64 Linux, 4 CPUs, Python 3.12.13",
+  "commit": "4ad55288669e042f5d366888e4f8f98c59a77cd6",
+  "date": "2026-12-16",
+  "machine": "x86_64 Linux, 4 CPUs, Python 3.12.3",
   "runs": 200,
   "warmup": 20,
   "fake_embedding_delay_ms": 5.0,
@@ -12,29 +12,29 @@
     "handrolled": {
       "total": {
         "runs": 200,
-        "p50_ms": 6.137,
-        "p95_ms": 6.815,
-        "mean_ms": 6.297
+        "p50_ms": 6.238,
+        "p95_ms": 6.672,
+        "mean_ms": 6.258
       },
       "overhead": {
         "runs": 200,
-        "p50_ms": 1.137,
-        "p95_ms": 1.815,
-        "mean_ms": 1.297
+        "p50_ms": 1.238,
+        "p95_ms": 1.672,
+        "mean_ms": 1.258
       }
     },
     "llamaindex": {
       "total": {
         "runs": 200,
-        "p50_ms": 8.281,
-        "p95_ms": 9.731,
-        "mean_ms": 8.506
+        "p50_ms": 7.777,
+        "p95_ms": 8.3,
+        "mean_ms": 7.77
       },
       "overhead": {
         "runs": 200,
-        "p50_ms": 3.281,
-        "p95_ms": 4.731,
-        "mean_ms": 3.506
+        "p50_ms": 2.777,
+        "p95_ms": 3.3,
+        "mean_ms": 2.77
       }
     }
   }

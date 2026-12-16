@@ -28,5 +28,9 @@ Patterns, each removing a concrete problem:
 
 ## Consequences
 
-Both retrievers pass one contract suite (`tests/contract/`). The domain package imports no
+Both retrievers pass one contract suite (`tests/contract/`), and both store their vectors in
+Qdrant, each in its own collection on the same server. The hand-rolled one goes through the
+`VectorStore` port; the LlamaIndex one uses LlamaIndex's own `QdrantVectorStore`, because
+wrapping our port in a LlamaIndex store would test our glue rather than LlamaIndex. Either way a
+gate comparison measures retrieval logic, not two different stores. The domain package imports no
 framework. The cost is a few small files more than a single-module script would need.
