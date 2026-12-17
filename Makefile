@@ -1,4 +1,4 @@
-.PHONY: dev test lint typecheck eval gate bench image stats stats-check demo ink up obs
+.PHONY: dev test lint typecheck eval gate bench image stats stats-check demo ink up obs obs-check
 
 UV := uv run --project backend
 
@@ -53,3 +53,6 @@ up:
 
 obs:
 	docker compose --profile obs up --build
+
+obs-check: ## bring up --profile obs, send traffic and an eval, fail if a dashboard query is empty
+	./scripts/obs_check.sh

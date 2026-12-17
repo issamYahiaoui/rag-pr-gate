@@ -102,7 +102,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(gen_ai_client_operation_duration_seconds_bucket[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(traces_spanmetrics_latency_bucket{service=\"rag-pr-gate\", span_name=~\"chat .+\"}[5m])))",
           "legendFormat": "p95"
         }
       ]
@@ -163,7 +163,7 @@
         },
         {
           "refId": "B",
-          "expr": "sum(rate(http_server_duration_milliseconds_count{http_target=\"/api/chat\",http_status_code=~\"5..\"}[5m]))",
+          "expr": "sum(rate(http_server_duration_milliseconds_count{http_target=\"/api/chat\",http_status_code=~\"5..\"}[5m])) or vector(0)",
           "legendFormat": "5xx/s"
         }
       ]
@@ -185,7 +185,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "{service_name=\"rag-pr-gate\"} | event_name=\"gen_ai.evaluation.result\""
+          "expr": "{service_name=\"rag-pr-gate\"} | gen_ai_evaluation_name!=\"\""
         }
       ]
     },
@@ -214,7 +214,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max by (gen_ai_evaluation_name) (max_over_time({service_name=\"rag-pr-gate\"} | event_name=\"gen_ai.evaluation.result\" | unwrap gen_ai_evaluation_score_value [1h]))",
+          "expr": "max by (gen_ai_evaluation_name) (max_over_time({service_name=\"rag-pr-gate\"} | gen_ai_evaluation_name!=\"\" | unwrap gen_ai_evaluation_score_value [1h]))",
           "legendFormat": "{{gen_ai_evaluation_name}}"
         }
       ]

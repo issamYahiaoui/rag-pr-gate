@@ -84,6 +84,23 @@ jobs:
           for i in $(seq 1 30); do curl -fsS localhost:8000/health && exit 0; sleep 2; done
           docker logs api; exit 1
 
+  dashboard:
+    # The stack with the obs profile, real traffic and an eval; every Grafana panel query must
+    # return data.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: cd backend && uv sync --frozen
+      - name: Every dashboard query returns data
+        run: ./scripts/obs_check.sh
+      - name: Stack logs
+        if: failure()
+        run: docker compose --profile obs logs --tail 200
+      - name: Stop the stack
+        if: always()
+        run: docker compose --profile obs down -v
+
   stats:
     runs-on: ubuntu-latest
     steps:

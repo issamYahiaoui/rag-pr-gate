@@ -60,8 +60,8 @@ the table shows only the fake-model numbers.
 | Metric | Value | How it was measured |
 |---|---|---|
 | Source lines | 2,619 Python, 837 TypeScript | `scc` over backend/src, web/app, web/components, web/lib, deploy/api/src |
-| Test lines | 1,417 Python, 180 TypeScript | `scc` over backend/tests, web/tests |
-| Tests | 160 Python, 16 web | `pytest --collect-only`, `it(` in web/tests |
+| Test lines | 1,489 Python, 180 TypeScript | `scc` over backend/tests, web/tests |
+| Tests | 167 Python, 16 web | `pytest --collect-only`, `it(` in web/tests |
 | Line coverage (Python) | 96.5% | `pytest --cov` in `make stats` |
 | Test suite wall time | 40.6 s Python, 1.8 s web | `make stats`, same machine as the benchmark |
 | Direct runtime dependencies | 15 Python, 11 web | `backend/pyproject.toml`, `web/package.json` |
@@ -214,7 +214,9 @@ the tool and checks the passages it returns.
 Observability: `docker compose --profile obs up` adds Grafana LGTM on http://localhost:3001 with
 the [Gatekeeper dashboard](ops/grafana/dashboards/gatekeeper.json): retrieval latency, time to
 first token, LLM call duration, tokens, chat errors, and eval scores over time from
-`gen_ai.evaluation.result` events.
+`gen_ai.evaluation.result` events. `make obs-check` brings that stack up, sends chat and retrieval
+traffic and one eval run, and fails if any dashboard query returns no data; CI runs it on every
+pull request, so a renamed metric shows up as a red check instead of an empty panel.
 
 ## Design decisions and tradeoffs
 
