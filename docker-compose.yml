@@ -8,12 +8,13 @@ services:
 
   api:
     build: { context: ., dockerfile: backend/Dockerfile }
-    env_file: { path: .env, required: false }
+    env_file: [{ path: .env, required: false }]
     environment:
       GATE_QDRANT_URL: http://qdrant:6333
       GATE_CORS_ORIGINS: '["http://localhost:3000"]'
       # Only takes effect when the `lgtm` host resolves, i.e. with the obs profile up.
       OTEL_EXPORTER_OTLP_ENDPOINT: http://lgtm:4318
+      OTEL_METRIC_EXPORT_INTERVAL: ${OTEL_METRIC_EXPORT_INTERVAL:-60000}
     ports: ["8000:8000"]
     depends_on: [qdrant]
 
