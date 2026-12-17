@@ -1,3 +1,10 @@
+## [0.10.1](https://github.com/issamYahiaoui/rag-pr-gate/compare/v0.10.0...v0.10.1) (2026-12-17)
+
+### Bug Fixes
+
+* **compose:** give env_file as a list so current Compose accepts the file ([3c3c6f1](https://github.com/issamYahiaoui/rag-pr-gate/commit/3c3c6f130d4187883e2533d9d977e38b67a46441))
+* **grafana:** query the metrics and log fields the stack actually receives ([4e23fe3](https://github.com/issamYahiaoui/rag-pr-gate/commit/4e23fe36ae1c6704b9b6f214aa2391fa435116f8))
+
 ## [0.10.0](https://github.com/issamYahiaoui/rag-pr-gate/compare/v0.9.0...v0.10.0) (2026-12-16)
 
 ### Features
