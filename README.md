@@ -60,8 +60,8 @@ the table shows only the fake-model numbers.
 | Metric | Value | How it was measured |
 |---|---|---|
 | Source lines | 2,619 Python, 837 TypeScript | `scc` over backend/src, web/app, web/components, web/lib, deploy/api/src |
-| Test lines | 1,489 Python, 180 TypeScript | `scc` over backend/tests, web/tests |
-| Tests | 167 Python, 16 web | `pytest --collect-only`, `it(` in web/tests |
+| Test lines | 1,652 Python, 180 TypeScript | `scc` over backend/tests, backend/trail, web/tests |
+| Tests | 172 Python, 16 web | `pytest --collect-only`, `it(` in web/tests |
 | Line coverage (Python) | 96.5% | `pytest --cov` in `make stats` |
 | Test suite wall time | 40.6 s Python, 1.8 s web | `make stats`, same machine as the benchmark |
 | Direct runtime dependencies | 15 Python, 11 web | `backend/pyproject.toml`, `web/package.json` |
@@ -138,6 +138,14 @@ flowchart LR
    still decides pass or fail. Below the metrics, the comment lists every case whose scores
    moved, regressions first: the question, the rank of its evidence passage on main and on the
    PR (or "not in top k"), and whether the evidence or the citations were lost or gained.
+5. **Agent runs.** The same job runs `backend/trail`, a pytest suite that asks the agent each
+   eval question with both retrievers and asserts on the run with
+   [trajassert](https://github.com/issamYahiaoui/agent-trajectory-evals): `search_docs` was called
+   once, with the user's question, returned the evidence passage, and every citation points at
+   it. The [Trail score diff](https://github.com/issamYahiaoui/agent-trajectory-evals) Action
+   compares the share of checks passed with the base branch's and fails on a drop of more than
+   one point (four of the 400 checks). Its table goes to the job summary, so the pull request
+   keeps one comment. `make trail` runs the suite locally.
 
 **The gate at work.** [Pull request #2](https://github.com/issamYahiaoui/rag-pr-gate/pull/2)
 narrowed the fusion candidate pool from 20 to 15 per ranking. The gate
@@ -232,8 +240,11 @@ pull request, so a renamed metric shows up as a red check instead of an empty pa
 - **BM25 in memory.** Simple and fast at this corpus size (170 chunks); both retrievers rebuild
   it from their Qdrant collection on restart (`restore()`). It will not scale to millions of
   chunks.
-- **Local gate script instead of a shared Action** ([ADR 5](docs/adr/0005-gate-and-releases.md)),
-  with the same output shape, until `agent-trajectory-evals` publishes its Action.
+- **The metric gate stays local; agent runs go through the Trail Action**
+  ([ADR 5](docs/adr/0005-gate-and-releases.md)). The Action scores pytest checks, so it gates
+  what the agent did per question; recall, MRR, the bootstrap intervals and the per-case table
+  stay in `gate compare`, whose comment does not change. The Action and `trajassert` are pinned
+  to the same release (`v0.12.0`), since the Action calls the installed CLI.
 - **A two-stage API image.** uv resolves the virtualenv in a builder stage with its download
   cache in a BuildKit cache mount; the runtime stage copies only the virtualenv. That took the
   image from 880 MB to 527 MB. Most of what is left is LlamaIndex's transitive dependencies
