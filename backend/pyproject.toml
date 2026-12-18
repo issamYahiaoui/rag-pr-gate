@@ -39,6 +39,7 @@ dev = [
     "ruff>=0.8",
     "pyright>=1.1.390",
     "fastmcp>=4.2.7",
+    "trajassert",
 ]
 
 [build-system]
@@ -57,7 +58,7 @@ select = ["E", "F", "I", "B", "UP", "SIM", "RUF", "N", "PL", "PT"]
 ignore = ["PLR0913", "PLR2004"]
 
 [tool.pyright]
-include = ["src", "tests"]
+include = ["src", "tests", "trail"]
 typeCheckingMode = "strict"
 pythonVersion = "3.12"
 reportMissingTypeStubs = false
@@ -66,3 +67,6 @@ reportMissingTypeStubs = false
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
+
+[tool.uv.sources]
+trajassert = { git = "https://github.com/issamYahiaoui/agent-trajectory-evals", tag = "v0.12.0" }
