@@ -1,3 +1,9 @@
+## [0.11.0](https://github.com/issamYahiaoui/rag-pr-gate/compare/v0.10.1...v0.11.0) (2026-12-18)
+
+### Features
+
+* **gate:** assert on the agent's run for every eval case with trajassert ([b6e2e4f](https://github.com/issamYahiaoui/rag-pr-gate/commit/b6e2e4f379455fa6ca4bcbcfec79c21312172596))
+
 ## [0.10.1](https://github.com/issamYahiaoui/rag-pr-gate/compare/v0.10.0...v0.10.1) (2026-12-17)
 
 ### Bug Fixes
