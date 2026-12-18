@@ -1,4 +1,4 @@
-.PHONY: dev test lint typecheck eval gate bench image stats stats-check demo ink up obs obs-check
+.PHONY: dev test lint typecheck eval gate trail bench image stats stats-check demo ink up obs obs-check
 
 UV := uv run --project backend
 
@@ -27,6 +27,10 @@ gate: ## eval both retrievers, then compare with reports/base-<retriever>.json a
 	  --base reports/base-handrolled.json --head reports/head-handrolled.json \
 	  --base reports/base-llamaindex.json --head reports/head-llamaindex.json \
 	  --cases evals/cases.jsonl --markdown reports/comment.md
+
+trail: ## agent-run checks per eval case (trajassert); cases the fakes miss fail, the score is the result
+	cd backend && uv run pytest trail -q -p no:cacheprovider \
+	  --trail-score=../reports/trail.json --trail-html=../reports/trail.html || true
 
 bench: ## retrieval latency, eval duration; raw JSON in bench/results/
 	$(UV) gate bench --out bench/results/retrieval.json

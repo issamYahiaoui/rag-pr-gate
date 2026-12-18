@@ -10,10 +10,10 @@
     "TypeScript": 837
   },
   "loc_tests": {
-    "Python": 1489,
+    "Python": 1652,
     "TypeScript": 180
   },
-  "tests_python": 167,
+  "tests_python": 172,
   "tests_web": 16,
   "wall_python_s": 40.6,
   "wall_web_s": 1.8

@@ -1,5 +1,6 @@
 # The retrieval gate: run the eval for both retrievers on this PR and on its base, post the diff
-# for each in one comment, and fail if either drops.
+# for each in one comment, and fail if either drops. The trajectory suite in backend/trail runs
+# through the Trail score diff Action on the same commits and fails on a drop of its own.
 name: Retrieval gate
 
 on:
@@ -10,6 +11,7 @@ on:
       - "backend/uv.lock"
       - "corpus/**"
       - "evals/**"
+      - "backend/trail/**"
 
 permissions:
   contents: read
@@ -72,7 +74,37 @@ jobs:
           else
             gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@reports/comment.md >/dev/null
           fi
+      - name: Score the base branch's agent runs
+        # The base runs its own suite in its own environment; the Action is then given that file,
+        # so it never runs the base tree against this PR's installed code.
+        run: |
+          if [ -d ../base/backend/trail ]; then
+            cd ../base/backend
+            uv run pytest trail -q -p no:cacheprovider --trail-score="$RUNNER_TEMP/trail-base.json" || true
+          else
+            echo "::notice::Base has no trajectory suite yet; this run sets the baseline."
+            printf '{"schema_version": "1", "created_at": "%s", "tests": []}\n' \
+              "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$RUNNER_TEMP/trail-base.json"
+          fi
+      - name: Trail score diff
+        id: trail
+        # Pinned to the same release as trajassert in backend/uv.lock: the Action calls its CLI.
+        uses: issamYahiaoui/agent-trajectory-evals@v0.12.0
+        with:
+          python: ${{ github.workspace }}/backend/.venv/bin/python
+          working-directory: backend
+          pytest-args: trail
+          base-score-file: ${{ runner.temp }}/trail-base.json
+          threshold: "0.01"
+          comment: "false"
+      - name: Collect the trajectory scores and report
+        if: always()
+        run: |
+          mkdir -p reports/trail
+          cp "$RUNNER_TEMP/trail-base.json" reports/trail/base.json 2>/dev/null || true
+          cp "$RUNNER_TEMP"/trail/head.json "$RUNNER_TEMP"/trail/report.html reports/trail/ 2>/dev/null || true
       - uses: actions/upload-artifact@v7
+        if: always()
         with: { name: eval-reports, path: reports/ }
       - name: Fail on a drop beyond the threshold
         if: steps.compare.outputs.status != '0'

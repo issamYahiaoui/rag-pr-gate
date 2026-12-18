@@ -29,7 +29,7 @@ EVAL_RERANK = ROOT / "bench" / "results" / "eval-rerank.json"
 START, END = "<!-- STATS:START -->", "<!-- STATS:END -->"
 
 SOURCE = ["backend/src", "web/app", "web/components", "web/lib", "deploy/api/src"]
-TESTS = ["backend/tests", "web/tests"]
+TESTS = ["backend/tests", "backend/trail", "web/tests"]
 
 
 def run(cmd: list[str], cwd: Path = ROOT) -> str:
@@ -148,7 +148,7 @@ def render(stats: dict[str, object]) -> str:
     )
     rows = [
         ("Source lines", fmt_loc(stats["loc_source"]), "`scc` over backend/src, web/app, web/components, web/lib, deploy/api/src"),  # type: ignore[arg-type]
-        ("Test lines", fmt_loc(stats["loc_tests"]), "`scc` over backend/tests, web/tests"),  # type: ignore[arg-type]
+        ("Test lines", fmt_loc(stats["loc_tests"]), "`scc` over backend/tests, backend/trail, web/tests"),  # type: ignore[arg-type]
         ("Tests", f"{stats['tests_python']} Python, {stats['tests_web']} web", "`pytest --collect-only`, `it(` in web/tests"),
         ("Line coverage (Python)", f"{stats['coverage_python']}%", "`pytest --cov` in `make stats`"),
         ("Test suite wall time", f"{stats['wall_python_s']} s Python, {stats['wall_web_s']} s web", "`make stats`, same machine as the benchmark"),
